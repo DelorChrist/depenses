@@ -36,7 +36,7 @@
 }
 
 .light-card {
-  background: #ffffff;
+  background: #f8fafc;
   border: 1px solid #e2e8f0;
   box-shadow: 0 4px 16px -6px rgba(15, 23, 42, 0.08);
 }
@@ -48,13 +48,9 @@
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.pwa-safe-top {
-  padding-top: max(0.65rem, env(safe-area-inset-top));
-}
-
 @media (display-mode: standalone) {
   .pwa-safe-top {
-    padding-top: max(2.25rem, env(safe-area-inset-top));
+    padding-top: max(1.75rem, calc(env(safe-area-inset-top) - 0.85rem));
   }
 }
 
