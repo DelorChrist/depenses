@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { ChevronDown, ChevronUp, FolderPlus, Mic, RefreshCw } from 'lucide-react';
+import { ChevronDown, ChevronUp, FolderPlus, RefreshCw } from 'lucide-react';
 import { BackupModal } from './components/BackupModal';
 import { CategoryDetailModal } from './components/CategoryDetailModal';
 import { CategoryRow } from './components/CategoryRow';
@@ -164,7 +164,7 @@ export function App() {
 
   return (
     <div className="relative min-h-[100dvh] w-full max-w-full overflow-x-clip bg-white text-slate-900">
-      <div className="pwa-safe-top relative mx-auto flex w-full max-w-xl flex-col gap-5 px-4 pb-24 pt-4 sm:px-6 sm:pt-5">
+      <div className="pwa-safe-top relative mx-auto flex w-full max-w-xl flex-col gap-5 px-4 pb-10 pt-4 sm:px-6 sm:pt-5">
         {(pullDistance > 10 || isRefreshing) && (
           <div
             aria-label="Actualisation"
@@ -291,17 +291,6 @@ export function App() {
           )}
         </section>
       </div>
-
-      {/* Bouton micro flottant pour dicter une dépense rapidement */}
-      <button
-        type="button"
-        onClick={() => setIsVoiceOpen(true)}
-        aria-label="Note vocale rapide"
-        title="Note vocale rapide"
-        className="fixed bottom-5 right-5 z-40 flex h-14 w-14 cursor-pointer items-center justify-center rounded-full bg-emerald-600 text-white shadow-xl shadow-slate-900/30 transition hover:bg-emerald-500 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-      >
-        <Mic className="h-6 w-6" aria-hidden="true" />
-      </button>
 
       <CategoryDetailModal
         title={detailTitle}
