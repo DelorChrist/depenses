@@ -4,11 +4,10 @@ import {
   ArrowRight,
   ArrowUp,
   BarChart3,
-  Check,
-  Lock,
+  Eye,
+  EyeOff,
   Mic,
   ShieldCheck,
-  UserPlus,
   Wallet,
 } from 'lucide-react';
 
@@ -73,6 +72,7 @@ export function SplashAndAuth({
   const [phone, setPhone] = useState(existingAccount?.phone ?? '');
   const [pin, setPin] = useState('');
   const [confirmPin, setConfirmPin] = useState('');
+  const [showPin, setShowPin] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
   const handleOpenBreach = () => {
@@ -181,13 +181,23 @@ export function SplashAndAuth({
     );
   }
 
-  // 2. Écrans Connexion / Création de compte
+  // 2. Écrans Connexion / Création de compte (en-tête bleu nuit + carte blanche arrondie)
   if (stage === 'login' || stage === 'register') {
     const isLogin = stage === 'login';
 
     return (
-      <div className="animate-slide-step relative flex h-[100dvh] w-full flex-col justify-between overflow-y-auto bg-[#0F172A] px-5 py-6 text-white sm:px-8">
-        <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center">
+      <div className="animate-slide-step relative flex h-[100dvh] w-full flex-col overflow-hidden bg-[#0F172A] text-white">
+        {/* Formes géométriques subtiles en arrière-plan de l'en-tête */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[42dvh] overflow-hidden"
+        >
+          <div className="absolute -right-12 -top-10 h-56 w-56 rotate-12 rounded-3xl bg-blue-600/15" />
+          <div className="absolute left-1/3 top-8 h-48 w-48 -rotate-12 rounded-3xl bg-blue-500/10" />
+        </div>
+
+        {/* Zone haute bleu nuit */}
+        <div className="relative mx-auto flex w-full max-w-md flex-col justify-between px-6 pb-8 pt-[max(1.25rem,env(safe-area-inset-top))] sm:pt-8">
           <button
             type="button"
             onClick={() => {
@@ -195,139 +205,135 @@ export function SplashAndAuth({
               setStage('onboarding');
               setSlideIndex(SLIDES.length - 1);
             }}
-            className="mb-6 inline-flex min-h-[40px] w-fit cursor-pointer items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10"
+            className="mb-6 inline-flex min-h-[40px] w-fit cursor-pointer items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 text-xs font-semibold text-white transition hover:bg-white/20"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <span>Retour</span>
           </button>
 
-          <div className="mb-6 flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/20 text-emerald-400">
-              {isLogin ? (
-                <Lock className="h-6 w-6" aria-hidden="true" />
-              ) : (
-                <UserPlus className="h-6 w-6" aria-hidden="true" />
-              )}
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight text-white">
-                {isLogin ? 'Connexion' : 'Créer un compte'}
-              </h1>
-              <p className="text-xs text-slate-400">
-                {isLogin
-                  ? 'Connectez-vous avec votre pseudo et votre code secret'
-                  : 'Renseignez votre pseudo, téléphone et code secret'}
-              </p>
-            </div>
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight text-white">
+              {isLogin ? 'Connexion' : 'Créer un compte'}
+            </h1>
+            <p className="mt-1.5 text-sm text-slate-300">
+              {isLogin
+                ? 'Accédez à vos dépenses'
+                : 'Commencez en quelques secondes'}
+            </p>
           </div>
+        </div>
 
+        {/* Feuille blanche arrondie en bas */}
+        <div className="relative flex flex-1 flex-col overflow-y-auto rounded-t-[32px] bg-white px-6 pb-8 pt-8 text-slate-900 shadow-2xl">
           <form
             onSubmit={isLogin ? handleLoginSubmit : handleRegisterSubmit}
-            className="flex flex-col gap-4 rounded-3xl border border-white/10 bg-slate-900/70 p-5"
+            className="mx-auto flex w-full max-w-md flex-col gap-4"
           >
             <div>
-              <label
-                htmlFor="auth-name"
-                className="mb-1.5 block text-xs font-medium text-slate-300"
-              >
+              <label htmlFor="auth-name" className="sr-only">
                 Nom / Pseudo
               </label>
               <input
                 id="auth-name"
                 type="text"
-                placeholder="Ex. Bagui"
+                placeholder="Nom / Pseudo"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="min-h-[46px] w-full rounded-xl border border-white/15 bg-slate-950/80 px-3.5 text-base text-white placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 sm:text-sm"
+                className="min-h-[50px] w-full rounded-xl border border-slate-300 bg-white px-4 text-base text-slate-900 placeholder:text-slate-400 focus:border-[#0F172A] focus:outline-none focus:ring-2 focus:ring-blue-600/20 sm:text-sm"
               />
             </div>
 
             {!isLogin && (
               <div>
-                <label
-                  htmlFor="auth-phone"
-                  className="mb-1.5 block text-xs font-medium text-slate-300"
-                >
+                <label htmlFor="auth-phone" className="sr-only">
                   Numéro de téléphone
                 </label>
                 <input
                   id="auth-phone"
                   type="tel"
                   inputMode="tel"
-                  placeholder="Ex. 07 00 00 00 00"
+                  placeholder="Numéro de téléphone"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="min-h-[46px] w-full rounded-xl border border-white/15 bg-slate-950/80 px-3.5 text-base text-white placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 sm:text-sm"
+                  className="min-h-[50px] w-full rounded-xl border border-slate-300 bg-white px-4 text-base text-slate-900 placeholder:text-slate-400 focus:border-[#0F172A] focus:outline-none focus:ring-2 focus:ring-blue-600/20 sm:text-sm"
                 />
               </div>
             )}
 
-            <div>
-              <label
-                htmlFor="auth-pin"
-                className="mb-1.5 block text-xs font-medium text-slate-300"
-              >
+            <div className="relative">
+              <label htmlFor="auth-pin" className="sr-only">
                 Code secret
               </label>
               <input
                 id="auth-pin"
-                type="password"
+                type={showPin ? 'text' : 'password'}
                 inputMode="numeric"
-                placeholder="4 chiffres minimum"
+                placeholder="Code secret"
                 value={pin}
                 onChange={(e) => setPin(e.target.value)}
-                className="min-h-[46px] w-full rounded-xl border border-white/15 bg-slate-950/80 px-3.5 text-base text-white placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 sm:text-sm"
+                className="min-h-[50px] w-full rounded-xl border border-slate-300 bg-white pl-4 pr-12 text-base text-slate-900 placeholder:text-slate-400 focus:border-[#0F172A] focus:outline-none focus:ring-2 focus:ring-blue-600/20 sm:text-sm"
               />
+              <button
+                type="button"
+                onClick={() => setShowPin((v) => !v)}
+                aria-label={
+                  showPin ? 'Masquer le code secret' : 'Afficher le code secret'
+                }
+                className="absolute right-1.5 top-1/2 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition hover:text-slate-700"
+              >
+                {showPin ? (
+                  <EyeOff className="h-5 w-5" aria-hidden="true" />
+                ) : (
+                  <Eye className="h-5 w-5" aria-hidden="true" />
+                )}
+              </button>
             </div>
 
             {!isLogin && (
               <div>
-                <label
-                  htmlFor="auth-pin-confirm"
-                  className="mb-1.5 block text-xs font-medium text-slate-300"
-                >
+                <label htmlFor="auth-pin-confirm" className="sr-only">
                   Confirmer le code secret
                 </label>
                 <input
                   id="auth-pin-confirm"
-                  type="password"
+                  type={showPin ? 'text' : 'password'}
                   inputMode="numeric"
-                  placeholder="Confirmez votre code"
+                  placeholder="Confirmer le code secret"
                   value={confirmPin}
                   onChange={(e) => setConfirmPin(e.target.value)}
-                  className="min-h-[46px] w-full rounded-xl border border-white/15 bg-slate-950/80 px-3.5 text-base text-white placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 sm:text-sm"
+                  className="min-h-[50px] w-full rounded-xl border border-slate-300 bg-white px-4 text-base text-slate-900 placeholder:text-slate-400 focus:border-[#0F172A] focus:outline-none focus:ring-2 focus:ring-blue-600/20 sm:text-sm"
                 />
               </div>
             )}
 
             {formError && (
-              <p role="alert" className="text-xs font-medium text-red-400">
+              <p role="alert" className="text-xs font-medium text-red-600">
                 {formError}
               </p>
             )}
 
             <button
               type="submit"
-              className="mt-1 flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-emerald-500 px-5 text-sm font-bold text-slate-950 transition hover:bg-emerald-400 active:scale-[0.99]"
+              className="mt-2 flex min-h-[50px] w-full cursor-pointer items-center justify-center rounded-xl bg-[#0F172A] px-5 text-sm font-bold text-white shadow-lg shadow-slate-900/20 transition hover:bg-slate-800 active:scale-[0.99]"
             >
-              <Check className="h-4 w-4" aria-hidden="true" />
-              <span>{isLogin ? 'Se connecter' : 'Créer mon compte'}</span>
+              {isLogin ? 'Se connecter' : 'Créer un compte'}
             </button>
           </form>
 
-          <div className="mt-4 text-center">
-            <button
-              type="button"
-              onClick={() => {
-                setFormError(null);
-                setStage(isLogin ? 'register' : 'login');
-              }}
-              className="cursor-pointer text-xs font-semibold text-emerald-400 hover:underline"
-            >
-              {isLogin
-                ? 'Pas encore de compte ? Créer un compte'
-                : 'Déjà un compte ? Se connecter'}
-            </button>
+          <div className="mx-auto mt-5 w-full max-w-md text-center">
+            <p className="text-xs text-slate-500">
+              {isLogin ? 'Pas encore de compte ?' : 'Déjà un compte ?'}{' '}
+              <button
+                type="button"
+                onClick={() => {
+                  setFormError(null);
+                  setStage(isLogin ? 'register' : 'login');
+                }}
+                className="cursor-pointer font-bold text-blue-700 hover:underline"
+              >
+                {isLogin ? 'Créer un compte' : 'Se connecter'}
+              </button>
+            </p>
           </div>
         </div>
       </div>
