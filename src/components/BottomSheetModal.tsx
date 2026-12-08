@@ -27,7 +27,7 @@ export function BottomSheetModal({
 
   const startYRef = useRef<number | null>(null);
   const dragYRef = useRef(0);
-  const panelRef = useRef<HTMLDivElement | null>(null);
+  const handleRef = useRef<HTMLDivElement | null>(null);
   const closeTimerRef = useRef<number | null>(null);
   const isClosingRef = useRef(false);
 
@@ -73,24 +73,11 @@ export function BottomSheetModal({
   }, [isOpen, triggerClose]);
 
   useEffect(() => {
-    const panel = panelRef.current;
-    if (!isOpen || !panel) return;
+    const handle = handleRef.current;
+    if (!isOpen || !handle) return;
 
     const onTouchStart = (e: TouchEvent) => {
       if (isClosingRef.current) return;
-      const target = e.target as HTMLElement | null;
-      if (!target) return;
-
-      // Ne pas interférer avec les champs de saisie ou les boutons
-      const tag = target.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-
-      const scrollable = target.closest('[data-sheet-scroll]') as HTMLElement | null;
-      if (scrollable && scrollable.scrollTop > 2) {
-        startYRef.current = null;
-        return;
-      }
-
       startYRef.current = e.touches[0]?.clientY ?? null;
     };
 
@@ -99,15 +86,15 @@ export function BottomSheetModal({
       const currentY = e.touches[0]?.clientY ?? startYRef.current;
       const delta = currentY - startYRef.current;
 
-      if (delta > 6) {
+      if (delta > 0) {
         if (e.cancelable) {
           e.preventDefault();
         }
         dragYRef.current = delta;
         setDragY(delta);
-      } else if (delta < -6 && dragYRef.current === 0) {
-        // L'utilisateur scrolle vers le haut dans le contenu
-        startYRef.current = null;
+      } else {
+        dragYRef.current = 0;
+        setDragY(0);
       }
     };
 
@@ -124,14 +111,14 @@ export function BottomSheetModal({
       }
     };
 
-    panel.addEventListener('touchstart', onTouchStart, { passive: true });
-    panel.addEventListener('touchmove', onTouchMove, { passive: false });
-    panel.addEventListener('touchend', onTouchEnd, { passive: true });
+    handle.addEventListener('touchstart', onTouchStart, { passive: true });
+    handle.addEventListener('touchmove', onTouchMove, { passive: false });
+    handle.addEventListener('touchend', onTouchEnd, { passive: true });
 
     return () => {
-      panel.removeEventListener('touchstart', onTouchStart);
-      panel.removeEventListener('touchmove', onTouchMove);
-      panel.removeEventListener('touchend', onTouchEnd);
+      handle.removeEventListener('touchstart', onTouchStart);
+      handle.removeEventListener('touchmove', onTouchMove);
+      handle.removeEventListener('touchend', onTouchEnd);
     };
   }, [isOpen, triggerClose]);
 
@@ -149,7 +136,6 @@ export function BottomSheetModal({
       }`}
     >
       <div
-        ref={panelRef}
         onClick={(e) => e.stopPropagation()}
         style={{
           transform: isClosing
@@ -166,12 +152,13 @@ export function BottomSheetModal({
           !isClosing && dragY === 0 ? 'animate-sheet-in' : ''
         }`}
       >
-        {/* Poignée visuelle pour glisser vers le bas */}
+        {/* Poignée visuelle dédiée pour glisser vers le bas */}
         <div
+          ref={handleRef}
           aria-hidden="true"
-          className="flex shrink-0 touch-none justify-center pb-2 pt-3 sm:hidden"
+          className="flex w-full shrink-0 touch-none justify-center pb-2.5 pt-3.5 sm:hidden"
         >
-          <span className="h-1.5 w-12 rounded-full bg-white/30" />
+          <span className="h-1.5 w-14 rounded-full bg-white/35" />
         </div>
 
         {children}
