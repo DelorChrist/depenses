@@ -39,8 +39,8 @@ export function HeaderSummary({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   return (
-    <header className="glass-card rounded-2xl p-4 sm:p-6">
-      <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+    <header className="glass-card min-w-0 overflow-hidden rounded-2xl p-3.5 sm:p-6">
+      <div className="flex flex-col gap-3.5 lg:flex-row lg:items-center lg:justify-between lg:gap-5">
         {/* Identité et actions sauvegarde */}
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -145,8 +145,8 @@ export function HeaderSummary({
           </div>
         </div>
 
-        {/* Boutons d'action principaux */}
-        <div className="flex flex-col gap-2.5 sm:flex-row">
+        {/* Boutons d'action principaux (affichés sur tablette/desktop, barre fixe sur mobile) */}
+        <div className="hidden gap-2.5 sm:flex sm:flex-row">
           <button
             type="button"
             onClick={onOpenVoiceModal}

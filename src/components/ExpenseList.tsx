@@ -67,7 +67,7 @@ export function ExpenseList({
   };
 
   return (
-    <section className="glass-card flex flex-col gap-5 rounded-2xl p-4 sm:p-6">
+    <section className="glass-card flex min-w-0 flex-col gap-4 overflow-hidden rounded-2xl p-3.5 sm:gap-5 sm:p-6">
       {/* En-tête du titre sélectionné */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
         <div className="flex items-center gap-3">
@@ -119,7 +119,7 @@ export function ExpenseList({
                 setAmountInput(e.target.value);
                 if (formError) setFormError(null);
               }}
-              className="min-h-[44px] w-full rounded-xl border border-white/15 bg-slate-950/70 px-3 text-sm text-white placeholder:text-slate-500 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+              className="min-h-[44px] w-full min-w-0 rounded-xl border border-white/15 bg-slate-950/70 px-3 text-base text-white placeholder:text-slate-500 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30 sm:text-sm"
             />
           </div>
 
@@ -136,7 +136,7 @@ export function ExpenseList({
               placeholder="Ex. Heure de conduite"
               value={labelInput}
               onChange={(e) => setLabelInput(e.target.value)}
-              className="min-h-[44px] w-full rounded-xl border border-white/15 bg-slate-950/70 px-3 text-sm text-white placeholder:text-slate-500 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+              className="min-h-[44px] w-full min-w-0 rounded-xl border border-white/15 bg-slate-950/70 px-3 text-base text-white placeholder:text-slate-500 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30 sm:text-sm"
             />
           </div>
 
@@ -147,13 +147,13 @@ export function ExpenseList({
             >
               Date
             </label>
-            <div className="flex gap-2">
+            <div className="flex min-w-0 gap-2">
               <input
                 id="quick-date"
                 type="date"
                 value={dateInput}
                 onChange={(e) => setDateInput(e.target.value)}
-                className="min-h-[44px] w-full rounded-xl border border-white/15 bg-slate-950/70 px-3 text-sm text-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                className="min-h-[44px] min-w-0 flex-1 rounded-xl border border-white/15 bg-slate-950/70 px-3 text-base text-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30 sm:text-sm"
               />
               <button
                 type="submit"

@@ -50,7 +50,7 @@ export function TitleFormModal({
       aria-modal="true"
       aria-labelledby="title-modal-heading"
     >
-      <div className="glass-panel w-full max-w-md rounded-t-3xl p-5 sm:rounded-2xl sm:p-6">
+      <div className="glass-panel max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-t-3xl p-5 sm:rounded-2xl sm:p-6">
         <div className="flex items-center justify-between gap-3">
           <h2 id="title-modal-heading" className="text-lg font-bold text-white">
             {editingTitle ? 'Modifier le titre' : 'Nouveau titre de dépense'}
@@ -82,7 +82,7 @@ export function TitleFormModal({
                 setName(e.target.value);
                 if (error) setError(null);
               }}
-              className="min-h-[44px] w-full rounded-xl border border-white/15 bg-slate-950/80 px-3 text-sm text-white placeholder:text-slate-500 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+              className="min-h-[44px] w-full min-w-0 rounded-xl border border-white/15 bg-slate-950/80 px-3 text-base text-white placeholder:text-slate-500 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30 sm:text-sm"
             />
             {error && (
               <p role="alert" className="mt-1.5 text-xs font-medium text-red-400">
@@ -95,7 +95,7 @@ export function TitleFormModal({
             <span className="mb-2 block text-xs font-medium text-slate-300">
               Icône
             </span>
-            <div className="grid grid-cols-6 gap-2">
+            <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
               {ICON_OPTIONS.map((opt) => (
                 <button
                   key={opt.name}

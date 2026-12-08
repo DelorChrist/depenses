@@ -43,7 +43,7 @@ export function TitleCard({
       tabIndex={0}
       role="button"
       aria-pressed={isSelected}
-      className={`glass-card group relative cursor-pointer rounded-2xl p-4 transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${
+      className={`glass-card group relative min-w-0 cursor-pointer overflow-hidden rounded-2xl p-3.5 sm:p-4 transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${
         isSelected
           ? `ring-2 ${colorStyle.ring} bg-slate-800/90`
           : 'hover:border-white/20 hover:bg-slate-800/60'

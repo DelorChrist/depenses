@@ -106,7 +106,7 @@ export function VoiceExpenseModal({
       aria-modal="true"
       aria-labelledby="voice-modal-title"
     >
-      <div className="glass-panel w-full max-w-lg rounded-t-3xl p-5 sm:rounded-2xl sm:p-6">
+      <div className="glass-panel max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl p-5 sm:rounded-2xl sm:p-6">
         <div className="flex items-center justify-between gap-3">
           <div>
             <h2 id="voice-modal-title" className="text-lg font-bold text-white">
@@ -183,7 +183,7 @@ export function VoiceExpenseModal({
               id="voice-title-select"
               value={selectedTitleId}
               onChange={(e) => setSelectedTitleId(e.target.value)}
-              className="min-h-[44px] w-full rounded-xl border border-white/15 bg-slate-950/80 px-3 text-sm text-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+              className="min-h-[44px] w-full min-w-0 rounded-xl border border-white/15 bg-slate-950/80 px-3 text-base text-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30 sm:text-sm"
             >
               {titles.length === 0 ? (
                 <option value="">Aucun titre créé</option>
@@ -216,7 +216,7 @@ export function VoiceExpenseModal({
                   setAmountInput(e.target.value);
                   if (validationError) setValidationError(null);
                 }}
-                className="min-h-[44px] w-full rounded-xl border border-white/15 bg-slate-950/80 px-3 text-sm text-white placeholder:text-slate-500 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                className="min-h-[44px] w-full min-w-0 rounded-xl border border-white/15 bg-slate-950/80 px-3 text-base text-white placeholder:text-slate-500 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30 sm:text-sm"
               />
             </div>
 
@@ -232,7 +232,7 @@ export function VoiceExpenseModal({
                 type="date"
                 value={dateInput}
                 onChange={(e) => setDateInput(e.target.value)}
-                className="min-h-[44px] w-full rounded-xl border border-white/15 bg-slate-950/80 px-3 text-sm text-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                className="min-h-[44px] w-full min-w-0 rounded-xl border border-white/15 bg-slate-950/80 px-3 text-base text-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30 sm:text-sm"
               />
             </div>
           </div>
@@ -250,7 +250,7 @@ export function VoiceExpenseModal({
               placeholder="Ex. Heure de conduite"
               value={labelInput}
               onChange={(e) => setLabelInput(e.target.value)}
-              className="min-h-[44px] w-full rounded-xl border border-white/15 bg-slate-950/80 px-3 text-sm text-white placeholder:text-slate-500 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+              className="min-h-[44px] w-full min-w-0 rounded-xl border border-white/15 bg-slate-950/80 px-3 text-base text-white placeholder:text-slate-500 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30 sm:text-sm"
             />
           </div>
 

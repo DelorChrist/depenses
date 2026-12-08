@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { FolderPlus, Mic } from 'lucide-react';
+import { FolderPlus, Mic, Plus } from 'lucide-react';
 import { ConfirmModal } from './components/ConfirmModal';
 import { ExpenseList } from './components/ExpenseList';
 import { HeaderSummary } from './components/HeaderSummary';
@@ -90,7 +90,7 @@ export function App() {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#0F172A] text-white">
+    <div className="relative min-h-[100dvh] w-full overflow-x-hidden bg-[#0F172A] text-white">
       {/* Lueur d'arrière-plan subtile pour Glassmorphism */}
       <div
         aria-hidden="true"
@@ -100,7 +100,7 @@ export function App() {
         <div className="absolute -right-24 top-1/3 h-96 w-96 rounded-full bg-emerald-600/15 blur-3xl" />
       </div>
 
-      <div className="relative mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-5 pb-24 sm:px-6 lg:px-8 lg:py-8 lg:pb-10">
+      <div className="relative mx-auto flex w-full max-w-7xl flex-col gap-4 px-3 py-3.5 pb-24 sm:gap-6 sm:px-6 sm:py-6 sm:pb-10 lg:px-8 lg:py-8">
         <HeaderSummary
           activeMonth={activeMonth}
           monthlyTotal={monthlyTotal}
@@ -208,17 +208,31 @@ export function App() {
         </main>
       </div>
 
-      {/* Bouton flottant mobile pour dictée vocale ultra rapide */}
-      <div className="fixed bottom-5 right-5 z-40 sm:hidden">
+      {/* Barre d'action fixe en bas sur mobile (style application native) */}
+      <nav
+        aria-label="Actions rapides"
+        className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-2.5 border-t border-white/10 bg-slate-950/90 px-3 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] backdrop-blur-lg sm:hidden"
+      >
         <button
           type="button"
           onClick={() => setIsVoiceOpen(true)}
-          aria-label="Note vocale rapide"
-          className="flex h-14 w-14 cursor-pointer items-center justify-center rounded-full bg-emerald-600 text-white shadow-xl shadow-emerald-950/70 ring-2 ring-emerald-400/40 transition active:scale-95"
+          className="flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-600 px-3 text-sm font-semibold text-white shadow-lg shadow-emerald-950/50 transition active:scale-[0.98]"
         >
-          <Mic className="h-6 w-6" aria-hidden="true" />
+          <Mic className="h-4 w-4" aria-hidden="true" />
+          <span>Note vocale</span>
         </button>
-      </div>
+        <button
+          type="button"
+          onClick={() => {
+            setEditingTitle(null);
+            setIsTitleModalOpen(true);
+          }}
+          className="flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-blue-600 px-3 text-sm font-semibold text-white shadow-lg shadow-blue-950/50 transition active:scale-[0.98]"
+        >
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          <span>Nouveau titre</span>
+        </button>
+      </nav>
 
       <VoiceExpenseModal
         isOpen={isVoiceOpen}
