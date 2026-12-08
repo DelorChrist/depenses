@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
-import { FolderPlus, Mic, Plus } from 'lucide-react';
+import { ChevronDown, ChevronUp, FolderPlus } from 'lucide-react';
+import { BackupModal } from './components/BackupModal';
+import { BottomDock } from './components/BottomDock';
+import { CategoryDetailModal } from './components/CategoryDetailModal';
+import { CategoryRow } from './components/CategoryRow';
 import { ConfirmModal } from './components/ConfirmModal';
-import { ExpenseList } from './components/ExpenseList';
-import { HeaderSummary } from './components/HeaderSummary';
-import { TitleCard } from './components/TitleCard';
+import { HeroCard } from './components/HeroCard';
 import { TitleFormModal } from './components/TitleFormModal';
 import { VoiceExpenseModal } from './components/VoiceExpenseModal';
 import { useExpenses } from './hooks/useExpenses';
@@ -11,10 +13,14 @@ import { usePwaInstall } from './hooks/usePwaInstall';
 import type { ExpenseTitle } from './types/expense';
 import {
   filterExpensesByMonth,
+  getCurrentMonthKey,
   getMonthlyTotal,
   getTitleMonthlyTotal,
+  shiftMonthKey,
 } from './utils/calculations';
 import { exportDataAsJson, parseImportedJson } from './utils/storage';
+
+const INITIAL_VISIBLE_CATEGORIES = 5;
 
 export function App() {
   const {
@@ -22,8 +28,6 @@ export function App() {
     expenses,
     activeMonth,
     setActiveMonth,
-    selectedTitleId,
-    setSelectedTitleId,
     addTitle,
     updateTitle,
     deleteTitle,
@@ -34,8 +38,13 @@ export function App() {
 
   const { canInstall, promptInstall } = usePwaInstall();
 
+  const [selectedHeroTitleId, setSelectedHeroTitleId] = useState<string | null>(null);
+  const [detailTitleId, setDetailTitleId] = useState<string | null>(null);
+  const [showAllCategories, setShowAllCategories] = useState(false);
+
   const [isVoiceOpen, setIsVoiceOpen] = useState(false);
   const [isTitleModalOpen, setIsTitleModalOpen] = useState(false);
+  const [isBackupOpen, setIsBackupOpen] = useState(false);
   const [editingTitle, setEditingTitle] = useState<ExpenseTitle | null>(null);
   const [deletingTitle, setDeletingTitle] = useState<ExpenseTitle | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -50,15 +59,20 @@ export function App() {
     [expenses, activeMonth]
   );
 
-  const selectedTitle = useMemo(
-    () => titles.find((t) => t.id === selectedTitleId) ?? titles[0] ?? null,
-    [titles, selectedTitleId]
+  const detailTitle = useMemo(
+    () => titles.find((t) => t.id === detailTitleId) ?? null,
+    [titles, detailTitleId]
   );
 
-  const selectedTitleExpenses = useMemo(() => {
-    if (!selectedTitle) return [];
-    return monthExpenses.filter((e) => e.titleId === selectedTitle.id);
-  }, [monthExpenses, selectedTitle]);
+  const detailTitleExpenses = useMemo(() => {
+    if (!detailTitle) return [];
+    return monthExpenses.filter((e) => e.titleId === detailTitle.id);
+  }, [monthExpenses, detailTitle]);
+
+  const visibleTitles = useMemo(() => {
+    if (showAllCategories) return titles;
+    return titles.slice(0, INITIAL_VISIBLE_CATEGORIES);
+  }, [titles, showAllCategories]);
 
   const handleExport = () => {
     const json = exportDataAsJson({ titles, expenses });
@@ -91,153 +105,157 @@ export function App() {
 
   return (
     <div className="relative min-h-[100dvh] w-full overflow-x-hidden bg-[#0F172A] text-white">
-      {/* Lueur d'arrière-plan subtile pour Glassmorphism */}
+      {/* Lueur d'arrière-plan subtile */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 overflow-hidden"
       >
-        <div className="absolute -left-24 -top-24 h-96 w-96 rounded-full bg-blue-700/20 blur-3xl" />
-        <div className="absolute -right-24 top-1/3 h-96 w-96 rounded-full bg-emerald-600/15 blur-3xl" />
+        <div className="absolute -left-24 -top-24 h-80 w-80 rounded-full bg-blue-700/20 blur-3xl" />
+        <div className="absolute -right-24 top-1/3 h-80 w-80 rounded-full bg-emerald-600/15 blur-3xl" />
       </div>
 
-      <div className="relative mx-auto flex w-full max-w-7xl flex-col gap-4 px-3 py-3.5 pb-24 sm:gap-6 sm:px-6 sm:py-6 sm:pb-10 lg:px-8 lg:py-8">
-        <HeaderSummary
-          activeMonth={activeMonth}
-          monthlyTotal={monthlyTotal}
-          expenseCount={monthExpenses.length}
-          onChangeMonth={setActiveMonth}
-          onOpenVoiceModal={() => setIsVoiceOpen(true)}
-          onOpenNewTitle={() => {
-            setEditingTitle(null);
-            setIsTitleModalOpen(true);
-          }}
-          onExportJson={handleExport}
-          onImportJson={handleImport}
-          canInstallPwa={canInstall}
-          onInstallPwa={promptInstall}
-        />
-
+      <div className="relative mx-auto flex w-full max-w-xl flex-col gap-5 px-4 pb-28 pt-4 sm:px-6 sm:pt-6">
         {statusMessage && (
           <div
             role="status"
-            className="rounded-xl border border-blue-500/30 bg-blue-500/15 px-4 py-2.5 text-sm font-medium text-blue-200"
+            className="rounded-2xl border border-blue-500/30 bg-blue-500/15 px-4 py-2.5 text-center text-sm font-medium text-blue-200"
           >
             {statusMessage}
           </div>
         )}
 
-        <main className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Colonne des titres de dépenses */}
-          <section
-            aria-label="Titres de dépenses"
-            className="flex flex-col gap-3.5 lg:col-span-5"
-          >
-            <div className="flex items-center justify-between px-1">
-              <h2 className="text-base font-semibold text-slate-200">
-                Mes titres ({titles.length})
-              </h2>
-            </div>
-
-            {titles.length === 0 ? (
-              <div className="glass-card flex flex-col items-center justify-center rounded-2xl p-8 text-center">
-                <FolderPlus className="h-10 w-10 text-slate-500" aria-hidden="true" />
-                <p className="mt-3 text-base font-semibold text-white">
-                  Aucun titre créé
-                </p>
-                <p className="mt-1 text-sm text-slate-400">
-                  Créez un titre comme "Permis de conduire" pour commencer.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEditingTitle(null);
-                    setIsTitleModalOpen(true);
-                  }}
-                  className="mt-4 min-h-[44px] cursor-pointer rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white transition hover:bg-blue-500"
-                >
-                  Créer un titre
-                </button>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1">
-                {titles.map((title) => {
-                  const titleTotal = getTitleMonthlyTotal(
-                    expenses,
-                    title.id,
-                    activeMonth
-                  );
-                  const count = monthExpenses.filter(
-                    (e) => e.titleId === title.id
-                  ).length;
-                  return (
-                    <TitleCard
-                      key={title.id}
-                      title={title}
-                      titleTotal={titleTotal}
-                      monthlyTotal={monthlyTotal}
-                      expenseCount={count}
-                      isSelected={selectedTitle?.id === title.id}
-                      onSelect={() => setSelectedTitleId(title.id)}
-                      onQuickAdd={() => {
-                        setSelectedTitleId(title.id);
-                        document.getElementById('quick-amount')?.focus();
-                      }}
-                      onEdit={() => {
-                        setEditingTitle(title);
-                        setIsTitleModalOpen(true);
-                      }}
-                      onDelete={() => setDeletingTitle(title)}
-                    />
-                  );
-                })}
-              </div>
-            )}
-          </section>
-
-          {/* Colonne détail des dépenses du titre sélectionné */}
-          <div className="lg:col-span-7">
-            <ExpenseList
-              selectedTitle={selectedTitle}
-              expenses={selectedTitleExpenses}
-              activeMonth={activeMonth}
-              onAddExpense={addExpense}
-              onDeleteExpense={deleteExpense}
-              onOpenVoiceForTitle={() => setIsVoiceOpen(true)}
-            />
-          </div>
-        </main>
-      </div>
-
-      {/* Barre d'action fixe en bas sur mobile (style application native) */}
-      <nav
-        aria-label="Actions rapides"
-        className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-2.5 border-t border-white/10 bg-slate-950/90 px-3 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] backdrop-blur-lg sm:hidden"
-      >
-        <button
-          type="button"
-          onClick={() => setIsVoiceOpen(true)}
-          className="flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-600 px-3 text-sm font-semibold text-white shadow-lg shadow-emerald-950/50 transition active:scale-[0.98]"
-        >
-          <Mic className="h-4 w-4" aria-hidden="true" />
-          <span>Note vocale</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => {
+        {/* Carte supérieure : glisse vers le haut et disparaît quand "Voir tout" est actif */}
+        <HeroCard
+          activeMonth={activeMonth}
+          titles={titles}
+          expenses={expenses}
+          monthlyTotal={monthlyTotal}
+          selectedHeroTitleId={selectedHeroTitleId}
+          onSelectHeroTitle={setSelectedHeroTitleId}
+          onPrevMonth={() => setActiveMonth(shiftMonthKey(activeMonth, -1))}
+          onCurrentMonth={() => setActiveMonth(getCurrentMonthKey())}
+          onNewTitle={() => {
             setEditingTitle(null);
             setIsTitleModalOpen(true);
           }}
-          className="flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-blue-600 px-3 text-sm font-semibold text-white shadow-lg shadow-blue-950/50 transition active:scale-[0.98]"
+          onOpenVoice={() => setIsVoiceOpen(true)}
+          canInstallPwa={canInstall}
+          onInstallPwa={promptInstall}
+          isCollapsed={showAllCategories}
+        />
+
+        {/* Section Catégories (5 max par défaut, puis toutes en plein écran au clic sur Voir tout) */}
+        <section
+          aria-label="Catégories de dépenses"
+          className="flex flex-col gap-3 transition-all duration-300 ease-out"
         >
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          <span>Nouveau titre</span>
-        </button>
-      </nav>
+          <div className="flex items-center justify-between px-1">
+            <h2 className="text-base font-bold text-white sm:text-lg">
+              Catégories ({titles.length})
+            </h2>
+
+            {titles.length > INITIAL_VISIBLE_CATEGORIES && (
+              <button
+                type="button"
+                onClick={() => setShowAllCategories((v) => !v)}
+                className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold text-blue-400 transition hover:bg-white/10 hover:text-blue-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+              >
+                <span>{showAllCategories ? 'Réduire' : 'Voir tout'}</span>
+                {showAllCategories ? (
+                  <ChevronUp className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
+            )}
+          </div>
+
+          {titles.length === 0 ? (
+            <div className="glass-card flex flex-col items-center justify-center rounded-2xl p-7 text-center">
+              <FolderPlus className="h-9 w-9 text-slate-500" aria-hidden="true" />
+              <p className="mt-3 text-base font-semibold text-white">
+                Aucune catégorie créée
+              </p>
+              <p className="mt-1 text-sm text-slate-400">
+                Appuyez sur le bouton + pour créer votre premier titre de dépense.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingTitle(null);
+                  setIsTitleModalOpen(true);
+                }}
+                className="mt-4 min-h-[44px] cursor-pointer rounded-full bg-blue-600 px-5 text-sm font-semibold text-white transition hover:bg-blue-500"
+              >
+                Créer un titre
+              </button>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-2.5">
+              {visibleTitles.map((title) => {
+                const titleTotal = getTitleMonthlyTotal(
+                  expenses,
+                  title.id,
+                  activeMonth
+                );
+                const count = monthExpenses.filter(
+                  (e) => e.titleId === title.id
+                ).length;
+
+                return (
+                  <CategoryRow
+                    key={title.id}
+                    title={title}
+                    amount={titleTotal}
+                    expenseCount={count}
+                    onClick={() => setDetailTitleId(title.id)}
+                  />
+                );
+              })}
+            </div>
+          )}
+        </section>
+      </div>
+
+      {/* Dock flottant centré en bas (style maquette) */}
+      <BottomDock
+        onHome={() => {
+          setShowAllCategories(false);
+          setDetailTitleId(null);
+        }}
+        onVoice={() => setIsVoiceOpen(true)}
+        onNewTitle={() => {
+          setEditingTitle(null);
+          setIsTitleModalOpen(true);
+        }}
+        onBackup={() => setIsBackupOpen(true)}
+      />
+
+      <CategoryDetailModal
+        title={detailTitle}
+        expenses={detailTitleExpenses}
+        activeMonth={activeMonth}
+        onClose={() => setDetailTitleId(null)}
+        onAddExpense={addExpense}
+        onDeleteExpense={deleteExpense}
+        onOpenVoice={() => setIsVoiceOpen(true)}
+        onEditTitle={() => {
+          if (detailTitle) {
+            setEditingTitle(detailTitle);
+            setIsTitleModalOpen(true);
+          }
+        }}
+        onDeleteTitle={() => {
+          if (detailTitle) {
+            setDeletingTitle(detailTitle);
+          }
+        }}
+      />
 
       <VoiceExpenseModal
         isOpen={isVoiceOpen}
         titles={titles}
-        defaultTitleId={selectedTitle?.id ?? null}
+        defaultTitleId={detailTitle?.id ?? selectedHeroTitleId ?? titles[0]?.id ?? null}
         onClose={() => setIsVoiceOpen(false)}
         onSave={addExpense}
       />
@@ -258,18 +276,29 @@ export function App() {
         }}
       />
 
+      <BackupModal
+        isOpen={isBackupOpen}
+        onClose={() => setIsBackupOpen(false)}
+        onExportJson={handleExport}
+        onImportJson={handleImport}
+        canInstallPwa={canInstall}
+        onInstallPwa={promptInstall}
+      />
+
       <ConfirmModal
         isOpen={deletingTitle !== null}
-        title="Supprimer ce titre ?"
+        title="Supprimer cette catégorie ?"
         message={
           deletingTitle
-            ? `Le titre "${deletingTitle.name}" et toutes ses dépenses associées seront supprimés.`
+            ? `La catégorie "${deletingTitle.name}" et toutes ses dépenses associées seront supprimées.`
             : ''
         }
         onCancel={() => setDeletingTitle(null)}
         onConfirm={() => {
           if (deletingTitle) {
             deleteTitle(deletingTitle.id);
+            if (detailTitleId === deletingTitle.id) setDetailTitleId(null);
+            if (selectedHeroTitleId === deletingTitle.id) setSelectedHeroTitleId(null);
             setDeletingTitle(null);
           }
         }}
