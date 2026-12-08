@@ -163,7 +163,7 @@ export function App() {
   };
 
   return (
-    <div className="relative min-h-[100dvh] w-full overflow-x-hidden bg-[#0F172A] text-white">
+    <div className="relative min-h-[100dvh] w-full max-w-full overflow-x-clip bg-[#0F172A] text-white">
       {/* Lueur d'arrière-plan subtile */}
       <div
         aria-hidden="true"
@@ -173,7 +173,7 @@ export function App() {
         <div className="absolute -right-24 top-1/3 h-80 w-80 rounded-full bg-emerald-600/15 blur-3xl" />
       </div>
 
-      <div className="relative mx-auto flex w-full max-w-xl flex-col gap-5 px-4 pb-10 pt-4 sm:px-6 sm:pt-6">
+      <div className="relative mx-auto flex w-full max-w-xl flex-col gap-4 px-4 pb-10 pt-[max(1rem,env(safe-area-inset-top))] sm:gap-5 sm:px-6 sm:pt-6">
         {(pullDistance > 10 || isRefreshing) && (
           <div
             aria-label="Actualisation"

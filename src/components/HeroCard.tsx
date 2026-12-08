@@ -85,13 +85,13 @@ export function HeroCard({
     >
       <div className="glass-card relative overflow-visible rounded-3xl px-4 pb-6 pt-4 sm:px-6 sm:pb-7 sm:pt-5">
         {/* Barre supérieure : Profil à gauche, Mois au centre, Cloche notifications à droite */}
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={onOpenProfile}
             aria-label="Ouvrir mon profil"
             title={profileName ? `Profil : ${profileName}` : 'Mon profil'}
-            className="flex h-10 cursor-pointer items-center gap-2 rounded-full border border-white/15 bg-slate-900/70 p-1 pr-3 transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+            className="flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-slate-900/70 p-1 pr-2.5 transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
           >
             <img
               src="./icons/icon-192.png"
@@ -100,12 +100,12 @@ export function HeroCard({
               height={32}
               className="h-8 w-8 rounded-full object-cover"
             />
-            <span className="max-w-[90px] truncate text-xs font-semibold text-slate-200">
+            <span className="max-w-[72px] truncate text-xs font-semibold text-slate-200">
               {profileName || 'Profil'}
             </span>
           </button>
 
-          <span className="rounded-full border border-white/10 bg-slate-900/70 px-3 py-1 text-xs font-medium text-slate-300">
+          <span className="truncate rounded-full border border-white/10 bg-slate-900/70 px-2.5 py-1 text-xs font-medium text-slate-300">
             {formatMonthLabel(activeMonth)}
           </span>
 
@@ -114,7 +114,7 @@ export function HeroCard({
             onClick={onOpenNotifications}
             aria-label="Notifications"
             title="Notifications"
-            className="relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-slate-900/70 text-slate-200 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+            className="relative flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-slate-900/70 text-slate-200 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
           >
             <Bell className="h-5 w-5" aria-hidden="true" />
             {hasNotificationAlert && (
@@ -221,11 +221,11 @@ export function HeroCard({
         </div>
 
         {/* Ligne des 3 boutons : Mois passé | + | Ce mois */}
-        <div className="mt-6 flex items-center justify-center gap-3 sm:gap-4">
+        <div className="mt-6 flex items-center justify-center gap-2.5 sm:gap-4">
           <button
             type="button"
             onClick={onPrevMonth}
-            className={`flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold transition sm:px-5 sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${
+            className={`flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition sm:px-5 sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${
               !isCurrentMonth
                 ? 'border-blue-400/50 bg-blue-600/25 text-white'
                 : 'border-white/15 bg-slate-900/70 text-slate-200 hover:bg-white/10'
@@ -248,7 +248,7 @@ export function HeroCard({
           <button
             type="button"
             onClick={onCurrentMonth}
-            className={`flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold transition sm:px-5 sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${
+            className={`flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition sm:px-5 sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${
               isCurrentMonth
                 ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-200'
                 : 'border-white/15 bg-slate-900/70 text-slate-200 hover:bg-white/10'
