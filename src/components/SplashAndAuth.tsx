@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -88,6 +88,12 @@ export function SplashAndAuth({
 
   const [isOpeningBreach, setIsOpeningBreach] = useState(false);
   const [slideIndex, setSlideIndex] = useState(0);
+
+  useEffect(() => {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) return;
+    meta.setAttribute('content', stage === 'splash' ? '#10B981' : '#0F172A');
+  }, [stage]);
 
   // Champs formulaires (Nom / Pseudo, Téléphone, Code secret)
   const [name, setName] = useState(existingAccount?.name ?? '');
@@ -362,24 +368,7 @@ export function SplashAndAuth({
 
   return (
     <div className="relative flex h-[100dvh] w-full flex-col justify-between overflow-hidden bg-[#0F172A] px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))] text-white sm:px-8">
-      {/* Barre de progression segmentée en haut */}
-      <div className="mx-auto flex w-full max-w-md items-center gap-1.5">
-        {SLIDES.map((slide, idx) => (
-          <button
-            key={slide.id}
-            type="button"
-            aria-label={`Étape ${idx + 1}`}
-            onClick={() => setSlideIndex(idx)}
-            className="h-1.5 flex-1 cursor-pointer overflow-hidden rounded-full bg-white/15"
-          >
-            <div
-              className={`h-full rounded-full transition-all duration-700 ease-out ${
-                idx <= slideIndex ? 'w-full bg-emerald-400' : 'w-0 bg-transparent'
-              }`}
-            />
-          </button>
-        ))}
-      </div>
+      <div className="h-4" aria-hidden="true" />
 
       {/* Visuel central animé à chaque changement d'étape */}
       <div

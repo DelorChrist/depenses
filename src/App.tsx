@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, ChevronUp, FolderPlus, RefreshCw } from 'lucide-react';
 import { BackupModal } from './components/BackupModal';
 import { CategoryDetailModal } from './components/CategoryDetailModal';
@@ -45,6 +45,14 @@ export function App() {
       return false;
     }
   });
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute('content', '#FFFFFF');
+    }
+  }, [isAuthenticated]);
   const {
     titles,
     expenses,
