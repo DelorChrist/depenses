@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Check, User, X } from 'lucide-react';
+import { Check, LogOut, User, X } from 'lucide-react';
 
 export interface UserProfile {
   name: string;
@@ -11,6 +11,7 @@ interface ProfileModalProps {
   profile: UserProfile;
   onClose: () => void;
   onSave: (profile: UserProfile) => void;
+  onLogout: () => void;
 }
 
 export function ProfileModal({
@@ -18,6 +19,7 @@ export function ProfileModal({
   profile,
   onClose,
   onSave,
+  onLogout,
 }: ProfileModalProps) {
   const [name, setName] = useState(profile.name);
   const [budgetInput, setBudgetInput] = useState(
@@ -111,21 +113,35 @@ export function ProfileModal({
             </p>
           </div>
 
-          <div className="mt-2 flex justify-end gap-2.5">
+          <div className="mt-2 flex items-center justify-between gap-2.5">
             <button
               type="button"
-              onClick={onClose}
-              className="min-h-[44px] cursor-pointer rounded-xl border border-white/15 px-4 text-sm font-medium text-slate-300 transition hover:bg-white/10"
+              onClick={() => {
+                onClose();
+                onLogout();
+              }}
+              className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 text-xs font-semibold text-red-300 transition hover:bg-red-500/20"
             >
-              Annuler
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+              <span>Se déconnecter</span>
             </button>
-            <button
-              type="submit"
-              className="flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl bg-blue-600 px-5 text-sm font-semibold text-white transition hover:bg-blue-500"
-            >
-              <Check className="h-4 w-4" aria-hidden="true" />
-              <span>Enregistrer</span>
-            </button>
+
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={onClose}
+                className="min-h-[44px] cursor-pointer rounded-xl border border-white/15 px-4 text-sm font-medium text-slate-300 transition hover:bg-white/10"
+              >
+                Annuler
+              </button>
+              <button
+                type="submit"
+                className="flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl bg-blue-600 px-5 text-sm font-semibold text-white transition hover:bg-blue-500"
+              >
+                <Check className="h-4 w-4" aria-hidden="true" />
+                <span>Enregistrer</span>
+              </button>
+            </div>
           </div>
         </form>
       </div>

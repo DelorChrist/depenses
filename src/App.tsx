@@ -7,6 +7,7 @@ import { ConfirmModal } from './components/ConfirmModal';
 import { HeroCard } from './components/HeroCard';
 import { NotificationsModal } from './components/NotificationsModal';
 import { ProfileModal, type UserProfile } from './components/ProfileModal';
+import { SplashAndAuth, type AuthUser } from './components/SplashAndAuth';
 import { TitleFormModal } from './components/TitleFormModal';
 import { VoiceExpenseModal } from './components/VoiceExpenseModal';
 import { useExpenses } from './hooks/useExpenses';
@@ -23,8 +24,27 @@ import {
 import { exportDataAsJson, parseImportedJson } from './utils/storage';
 
 const INITIAL_VISIBLE_CATEGORIES = 5;
+const AUTH_ACCOUNT_KEY = 'mes_depenses_auth_account_v1';
+const AUTH_SESSION_KEY = 'mes_depenses_auth_session_v1';
 
 export function App() {
+  const [savedAccount, setSavedAccount] = useState<AuthUser | null>(() => {
+    try {
+      const raw = localStorage.getItem(AUTH_ACCOUNT_KEY);
+      if (raw) return JSON.parse(raw) as AuthUser;
+    } catch {
+      // Ignorer
+    }
+    return null;
+  });
+
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(AUTH_SESSION_KEY) === 'active';
+    } catch {
+      return false;
+    }
+  });
   const {
     titles,
     expenses,
@@ -75,6 +95,29 @@ export function App() {
     setProfile(nextProfile);
     try {
       localStorage.setItem('mes_depenses_profile_v1', JSON.stringify(nextProfile));
+    } catch {
+      // Ignorer
+    }
+  };
+
+  const handleAuthenticated = (user: AuthUser) => {
+    setSavedAccount(user);
+    setIsAuthenticated(true);
+    try {
+      localStorage.setItem(AUTH_ACCOUNT_KEY, JSON.stringify(user));
+      localStorage.setItem(AUTH_SESSION_KEY, 'active');
+    } catch {
+      // Ignorer
+    }
+    if (user.name) {
+      handleSaveProfile({ ...profile, name: user.name });
+    }
+  };
+
+  const handleLogout = () => {
+    setIsAuthenticated(false);
+    try {
+      localStorage.removeItem(AUTH_SESSION_KEY);
     } catch {
       // Ignorer
     }
@@ -164,6 +207,15 @@ export function App() {
     }
     setTimeout(() => setStatusMessage(null), 3000);
   };
+
+  if (!isAuthenticated) {
+    return (
+      <SplashAndAuth
+        existingAccount={savedAccount}
+        onAuthenticated={handleAuthenticated}
+      />
+    );
+  }
 
   return (
     <div className="relative h-[100dvh] w-full max-w-full overflow-hidden bg-white text-slate-900">
@@ -358,6 +410,7 @@ export function App() {
         profile={profile}
         onClose={() => setIsProfileOpen(false)}
         onSave={handleSaveProfile}
+        onLogout={handleLogout}
       />
 
       <NotificationsModal
