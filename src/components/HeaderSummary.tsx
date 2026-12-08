@@ -6,8 +6,8 @@ import {
   Download,
   Mic,
   Plus,
+  Smartphone,
   Upload,
-  Wallet,
 } from 'lucide-react';
 import { formatCurrency, formatMonthLabel, shiftMonthKey } from '../utils/calculations';
 
@@ -20,6 +20,8 @@ interface HeaderSummaryProps {
   onOpenNewTitle: () => void;
   onExportJson: () => void;
   onImportJson: (file: File) => void;
+  canInstallPwa?: boolean;
+  onInstallPwa?: () => void;
 }
 
 export function HeaderSummary({
@@ -31,6 +33,8 @@ export function HeaderSummary({
   onOpenNewTitle,
   onExportJson,
   onImportJson,
+  canInstallPwa = false,
+  onInstallPwa,
 }: HeaderSummaryProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -40,9 +44,13 @@ export function HeaderSummary({
         {/* Identité et actions sauvegarde */}
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-600/20 text-blue-400 ring-1 ring-blue-500/30">
-              <Wallet className="h-6 w-6" aria-hidden="true" />
-            </div>
+            <img
+              src="./icons/icon-192.png"
+              alt="Logo MesDepenses"
+              width={44}
+              height={44}
+              className="h-11 w-11 rounded-xl border border-white/15 object-cover shadow-md"
+            />
             <div>
               <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
                 MesDepenses
@@ -54,6 +62,18 @@ export function HeaderSummary({
           </div>
 
           <div className="flex items-center gap-2">
+            {canInstallPwa && onInstallPwa && (
+              <button
+                type="button"
+                onClick={onInstallPwa}
+                title="Installer l'application"
+                aria-label="Installer l'application"
+                className="flex h-11 cursor-pointer items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/15 px-3 text-xs font-semibold text-emerald-300 transition duration-200 hover:bg-emerald-500/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+              >
+                <Smartphone className="h-4 w-4" aria-hidden="true" />
+                <span className="hidden sm:inline">Installer</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={onExportJson}

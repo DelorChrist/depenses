@@ -7,6 +7,7 @@ import { TitleCard } from './components/TitleCard';
 import { TitleFormModal } from './components/TitleFormModal';
 import { VoiceExpenseModal } from './components/VoiceExpenseModal';
 import { useExpenses } from './hooks/useExpenses';
+import { usePwaInstall } from './hooks/usePwaInstall';
 import type { ExpenseTitle } from './types/expense';
 import {
   filterExpensesByMonth,
@@ -30,6 +31,8 @@ export function App() {
     deleteExpense,
     importData,
   } = useExpenses();
+
+  const { canInstall, promptInstall } = usePwaInstall();
 
   const [isVoiceOpen, setIsVoiceOpen] = useState(false);
   const [isTitleModalOpen, setIsTitleModalOpen] = useState(false);
@@ -110,6 +113,8 @@ export function App() {
           }}
           onExportJson={handleExport}
           onImportJson={handleImport}
+          canInstallPwa={canInstall}
+          onInstallPwa={promptInstall}
         />
 
         {statusMessage && (
