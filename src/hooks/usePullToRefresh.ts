@@ -1,15 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 
 const TRIGGER_THRESHOLD = 64;
 const MAX_PULL = 96;
 
 interface UsePullToRefreshOptions {
   disabled?: boolean;
+  scrollRef?: RefObject<HTMLElement | null>;
   onRefresh: () => Promise<void> | void;
 }
 
 export function usePullToRefresh({
   disabled = false,
+  scrollRef,
   onRefresh,
 }: UsePullToRefreshOptions) {
   const [pullDistance, setPullDistance] = useState(0);
@@ -27,15 +29,17 @@ export function usePullToRefresh({
       return;
     }
 
+    const getScrollTop = () => scrollRef?.current?.scrollTop ?? window.scrollY;
+
     const handleTouchStart = (e: TouchEvent) => {
       if (refreshingRef.current) return;
-      if (window.scrollY > 2) return;
+      if (getScrollTop() > 2) return;
       startYRef.current = e.touches[0]?.clientY ?? null;
     };
 
     const handleTouchMove = (e: TouchEvent) => {
       if (refreshingRef.current || startYRef.current === null) return;
-      if (window.scrollY > 2) {
+      if (getScrollTop() > 2) {
         startYRef.current = null;
         pullRef.current = 0;
         setPullDistance(0);
@@ -83,7 +87,7 @@ export function usePullToRefresh({
       window.removeEventListener('touchmove', handleTouchMove);
       window.removeEventListener('touchend', handleTouchEnd);
     };
-  }, [disabled, onRefresh]);
+  }, [disabled, scrollRef, onRefresh]);
 
   return {
     pullDistance,

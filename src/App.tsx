@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { ChevronDown, ChevronUp, FolderPlus, RefreshCw } from 'lucide-react';
 import { BackupModal } from './components/BackupModal';
 import { CategoryDetailModal } from './components/CategoryDetailModal';
@@ -97,8 +97,11 @@ export function App() {
     window.location.reload();
   }, []);
 
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+
   const { pullDistance, isRefreshing } = usePullToRefresh({
     disabled: hasOpenModal,
+    scrollRef: scrollContainerRef,
     onRefresh: handleForceRefresh,
   });
 
@@ -163,8 +166,11 @@ export function App() {
   };
 
   return (
-    <div className="relative min-h-[100dvh] w-full max-w-full overflow-x-clip bg-white text-slate-900">
-      <div className="pwa-safe-top relative mx-auto flex w-full max-w-xl flex-col gap-5 px-4 pb-10 pt-4 sm:px-6 sm:pt-5">
+    <div className="relative h-[100dvh] w-full max-w-full overflow-hidden bg-white text-slate-900">
+      <div
+        ref={scrollContainerRef}
+        className="pwa-safe-top relative mx-auto flex h-full w-full max-w-xl flex-col gap-4 overflow-y-auto px-4 pb-6 pt-4 sm:px-6 sm:pt-5"
+      >
         {(pullDistance > 10 || isRefreshing) && (
           <div
             aria-label="Actualisation"

@@ -80,7 +80,7 @@ export function HeroCard({
           : 'max-h-[75dvh] translate-y-0 opacity-100'
       }`}
     >
-      <div className="hero-midnight relative flex min-h-[50dvh] flex-col justify-between overflow-visible rounded-[28px] px-4 py-5 text-white sm:px-6 sm:py-6">
+      <div className="hero-midnight relative flex min-h-[44dvh] flex-col justify-between overflow-visible rounded-[28px] px-4 py-4 text-white sm:min-h-[46dvh] sm:px-6 sm:py-6">
         {/* Barre supérieure : Profil à gauche, Mois au centre, Cloche notifications à droite */}
         <div className="flex items-center justify-between gap-2">
           <button
