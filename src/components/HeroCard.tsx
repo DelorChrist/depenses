@@ -74,7 +74,7 @@ export function HeroCard({
   return (
     <section
       aria-hidden={isCollapsed}
-      className={`transition-all duration-300 ease-out ${
+      className={`relative z-10 transition-all duration-300 ease-out ${
         isCollapsed
           ? 'pointer-events-none max-h-0 -translate-y-8 overflow-hidden opacity-0'
           : 'max-h-[75dvh] translate-y-0 opacity-100'

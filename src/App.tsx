@@ -231,7 +231,7 @@ export function App() {
     <div className="relative h-[100dvh] w-full max-w-full overflow-hidden bg-white text-slate-900">
       <div
         ref={scrollContainerRef}
-        className="pwa-safe-top relative mx-auto flex h-full w-full max-w-xl flex-col gap-4 overflow-y-auto px-4 pb-6 sm:px-6 sm:pt-5"
+        className="pwa-safe-top relative mx-auto flex h-full w-full max-w-xl flex-col overflow-y-auto px-4 sm:px-6 sm:pt-4"
       >
         {(pullDistance > 10 || isRefreshing) && (
           <div
@@ -287,10 +287,12 @@ export function App() {
           isCollapsed={showAllCategories}
         />
 
-        {/* Section Catégories (5 max par défaut, puis toutes en plein écran au clic sur Voir tout) */}
+        {/* Section Catégories : fond ardoise clair qui remonte jusqu'au niveau de Mois passé */}
         <section
           aria-label="Catégories de dépenses"
-          className="flex flex-col gap-3 transition-all duration-300 ease-out"
+          className={`relative z-0 -mx-4 flex flex-1 flex-col gap-3 rounded-t-[32px] border-t border-slate-200/80 bg-gradient-to-b from-slate-100 to-slate-200/70 px-4 pb-6 transition-all duration-300 ease-out sm:mx-0 sm:rounded-3xl sm:px-5 ${
+            showAllCategories ? 'mt-0 pt-5' : '-mt-32 pt-36'
+          }`}
         >
           <div className="flex items-center justify-between px-1">
             <h2 className="text-base font-bold text-slate-900 sm:text-lg">
