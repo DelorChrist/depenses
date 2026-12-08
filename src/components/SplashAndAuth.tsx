@@ -1,6 +1,7 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import {
   ArrowLeft,
+  ArrowRight,
   ArrowUp,
   BarChart3,
   Check,
@@ -13,7 +14,7 @@ import {
 
 export interface AuthUser {
   name: string;
-  email: string;
+  phone: string;
   pin: string;
 }
 
@@ -64,33 +65,24 @@ export function SplashAndAuth({
   onAuthenticated,
 }: SplashAndAuthProps) {
   const [stage, setStage] = useState<Stage>('splash');
+  const [isOpeningBreach, setIsOpeningBreach] = useState(false);
   const [slideIndex, setSlideIndex] = useState(0);
 
-  // Champs formulaires
+  // Champs formulaires (Nom / Pseudo, Téléphone, Code secret)
   const [name, setName] = useState(existingAccount?.name ?? '');
-  const [email, setEmail] = useState(existingAccount?.email ?? '');
+  const [phone, setPhone] = useState(existingAccount?.phone ?? '');
   const [pin, setPin] = useState('');
   const [confirmPin, setConfirmPin] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
 
-  // Splash screen automatique (1.3s) puis transition vers l'onboarding
-  useEffect(() => {
-    if (stage !== 'splash') return;
-    const timer = window.setTimeout(() => {
+  const handleOpenBreach = () => {
+    if (isOpeningBreach) return;
+    setIsOpeningBreach(true);
+    window.setTimeout(() => {
       setStage('onboarding');
-    }, 1300);
-    return () => window.clearTimeout(timer);
-  }, [stage]);
-
-  // Défilement automatique doux sur les 3 premières slides
-  useEffect(() => {
-    if (stage !== 'onboarding') return;
-    if (slideIndex >= SLIDES.length - 1) return;
-    const timer = window.setTimeout(() => {
-      setSlideIndex((prev) => Math.min(SLIDES.length - 1, prev + 1));
-    }, 3500);
-    return () => window.clearTimeout(timer);
-  }, [stage, slideIndex]);
+      setIsOpeningBreach(false);
+    }, 900);
+  };
 
   const handleLoginSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -102,10 +94,10 @@ export function SplashAndAuth({
     }
 
     if (
-      email.trim().toLowerCase() !== existingAccount.email.trim().toLowerCase() ||
+      name.trim().toLowerCase() !== existingAccount.name.trim().toLowerCase() ||
       pin.trim() !== existingAccount.pin
     ) {
-      setFormError('Identifiant ou code PIN incorrect.');
+      setFormError('Pseudo ou code secret incorrect.');
       return;
     }
 
@@ -120,53 +112,71 @@ export function SplashAndAuth({
       setFormError('Veuillez saisir votre nom ou pseudo.');
       return;
     }
-    if (!email.trim() || !email.includes('@')) {
-      setFormError('Veuillez saisir une adresse e-mail valide.');
+    if (phone.trim().length < 6) {
+      setFormError('Veuillez saisir un numéro de téléphone valide.');
       return;
     }
     if (pin.trim().length < 4) {
-      setFormError('Le code PIN doit contenir au moins 4 chiffres.');
+      setFormError('Le code secret doit contenir au moins 4 chiffres.');
       return;
     }
     if (pin !== confirmPin) {
-      setFormError('Les deux codes PIN ne correspondent pas.');
+      setFormError('Les deux codes secrets ne correspondent pas.');
       return;
     }
 
     onAuthenticated({
       name: name.trim(),
-      email: email.trim().toLowerCase(),
+      phone: phone.trim(),
       pin: pin.trim(),
     });
   };
 
-  // 1. Écran Splash (vert émeraude + logo centré + pilule montante)
+  // 1. Écran Splash avec ouverture en brèche au clic sur la grande flèche / Suivant
   if (stage === 'splash') {
     return (
       <div className="relative flex h-[100dvh] w-full flex-col items-center justify-center overflow-hidden bg-emerald-500 text-slate-950">
         <div className="flex flex-col items-center gap-4">
-          <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-slate-950 p-2 shadow-2xl">
+          <div className="flex h-24 w-24 items-center justify-center rounded-3xl bg-slate-950 p-2.5 shadow-2xl">
             <img
               src="./icons/icon-192.png"
               alt="Logo MesDepenses"
-              width={64}
-              height={64}
+              width={76}
+              height={76}
               className="h-full w-full rounded-2xl object-cover"
             />
           </div>
-          <span className="text-xl font-bold tracking-tight text-slate-950">
+          <span className="text-2xl font-extrabold tracking-tight text-slate-950">
             MesDepenses
           </span>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setStage('onboarding')}
-          aria-label="Passer l'intro"
-          className="absolute bottom-8 flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-slate-950/15 text-slate-950 transition hover:bg-slate-950/25"
-        >
-          <ArrowUp className="h-5 w-5 animate-bounce" aria-hidden="true" />
-        </button>
+        {/* Grande flèche + bouton Suivant en bas */}
+        <div className="absolute bottom-10 flex flex-col items-center gap-3">
+          <button
+            type="button"
+            onClick={handleOpenBreach}
+            aria-label="Suivant"
+            className="flex h-16 w-16 cursor-pointer items-center justify-center rounded-full bg-slate-950 text-emerald-400 shadow-2xl transition duration-200 hover:scale-105 active:scale-95"
+          >
+            <ArrowUp className="h-8 w-8 stroke-[2.5]" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={handleOpenBreach}
+            className="cursor-pointer rounded-full bg-slate-950/15 px-5 py-2 text-sm font-bold text-slate-950 transition hover:bg-slate-950/25"
+          >
+            Suivant
+          </button>
+        </div>
+
+        {/* Calque d'animation d'ouverture en brèche vers le haut */}
+        {isOpeningBreach && (
+          <div
+            aria-hidden="true"
+            className="animate-breach-open pointer-events-none absolute inset-0 z-20 bg-[#0F172A]"
+          />
+        )}
       </div>
     );
   }
@@ -176,7 +186,7 @@ export function SplashAndAuth({
     const isLogin = stage === 'login';
 
     return (
-      <div className="animate-splash-reveal relative flex h-[100dvh] w-full flex-col justify-between overflow-y-auto bg-[#0F172A] px-5 py-6 text-white sm:px-8">
+      <div className="animate-slide-step relative flex h-[100dvh] w-full flex-col justify-between overflow-y-auto bg-[#0F172A] px-5 py-6 text-white sm:px-8">
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center">
           <button
             type="button"
@@ -205,8 +215,8 @@ export function SplashAndAuth({
               </h1>
               <p className="text-xs text-slate-400">
                 {isLogin
-                  ? 'Accédez à vos dépenses mensuelles en FCFA'
-                  : 'Configurez votre espace personnel en quelques secondes'}
+                  ? 'Connectez-vous avec votre pseudo et votre code secret'
+                  : 'Renseignez votre pseudo, téléphone et code secret'}
               </p>
             </div>
           </div>
@@ -215,20 +225,38 @@ export function SplashAndAuth({
             onSubmit={isLogin ? handleLoginSubmit : handleRegisterSubmit}
             className="flex flex-col gap-4 rounded-3xl border border-white/10 bg-slate-900/70 p-5"
           >
+            <div>
+              <label
+                htmlFor="auth-name"
+                className="mb-1.5 block text-xs font-medium text-slate-300"
+              >
+                Nom / Pseudo
+              </label>
+              <input
+                id="auth-name"
+                type="text"
+                placeholder="Ex. Bagui"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="min-h-[46px] w-full rounded-xl border border-white/15 bg-slate-950/80 px-3.5 text-base text-white placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 sm:text-sm"
+              />
+            </div>
+
             {!isLogin && (
               <div>
                 <label
-                  htmlFor="auth-name"
+                  htmlFor="auth-phone"
                   className="mb-1.5 block text-xs font-medium text-slate-300"
                 >
-                  Nom ou pseudo
+                  Numéro de téléphone
                 </label>
                 <input
-                  id="auth-name"
-                  type="text"
-                  placeholder="Ex. Bagui"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  id="auth-phone"
+                  type="tel"
+                  inputMode="tel"
+                  placeholder="Ex. 07 00 00 00 00"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
                   className="min-h-[46px] w-full rounded-xl border border-white/15 bg-slate-950/80 px-3.5 text-base text-white placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 sm:text-sm"
                 />
               </div>
@@ -236,33 +264,16 @@ export function SplashAndAuth({
 
             <div>
               <label
-                htmlFor="auth-email"
-                className="mb-1.5 block text-xs font-medium text-slate-300"
-              >
-                Adresse e-mail
-              </label>
-              <input
-                id="auth-email"
-                type="email"
-                placeholder="vous@exemple.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="min-h-[46px] w-full rounded-xl border border-white/15 bg-slate-950/80 px-3.5 text-base text-white placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 sm:text-sm"
-              />
-            </div>
-
-            <div>
-              <label
                 htmlFor="auth-pin"
                 className="mb-1.5 block text-xs font-medium text-slate-300"
               >
-                Code PIN (4 chiffres minimum)
+                Code secret
               </label>
               <input
                 id="auth-pin"
                 type="password"
                 inputMode="numeric"
-                placeholder="****"
+                placeholder="4 chiffres minimum"
                 value={pin}
                 onChange={(e) => setPin(e.target.value)}
                 className="min-h-[46px] w-full rounded-xl border border-white/15 bg-slate-950/80 px-3.5 text-base text-white placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 sm:text-sm"
@@ -275,13 +286,13 @@ export function SplashAndAuth({
                   htmlFor="auth-pin-confirm"
                   className="mb-1.5 block text-xs font-medium text-slate-300"
                 >
-                  Confirmer le code PIN
+                  Confirmer le code secret
                 </label>
                 <input
                   id="auth-pin-confirm"
                   type="password"
                   inputMode="numeric"
-                  placeholder="****"
+                  placeholder="Confirmez votre code"
                   value={confirmPin}
                   onChange={(e) => setConfirmPin(e.target.value)}
                   className="min-h-[46px] w-full rounded-xl border border-white/15 bg-slate-950/80 px-3.5 text-base text-white placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 sm:text-sm"
@@ -323,13 +334,13 @@ export function SplashAndAuth({
     );
   }
 
-  // 3. Onboarding interactif (inspiré de la vidéo : barre de progression, visuel flottant, titre en majuscules, pilules vertes en bas)
+  // 3. Onboarding manuel avec animations lentes entre chaque étape
   const currentSlide = SLIDES[slideIndex];
   const SlideIcon = currentSlide.icon;
   const isLastSlide = slideIndex === SLIDES.length - 1;
 
   return (
-    <div className="animate-splash-reveal relative flex h-[100dvh] w-full flex-col justify-between overflow-hidden bg-[#0F172A] px-5 pb-8 pt-6 text-white sm:px-8">
+    <div className="relative flex h-[100dvh] w-full flex-col justify-between overflow-hidden bg-[#0F172A] px-5 pb-8 pt-6 text-white sm:px-8">
       {/* Barre de progression segmentée en haut */}
       <div className="mx-auto flex w-full max-w-md items-center gap-1.5">
         {SLIDES.map((slide, idx) => (
@@ -341,7 +352,7 @@ export function SplashAndAuth({
             className="h-1.5 flex-1 cursor-pointer overflow-hidden rounded-full bg-white/15"
           >
             <div
-              className={`h-full rounded-full transition-all duration-300 ${
+              className={`h-full rounded-full transition-all duration-700 ease-out ${
                 idx <= slideIndex ? 'w-full bg-emerald-400' : 'w-0 bg-transparent'
               }`}
             />
@@ -349,12 +360,10 @@ export function SplashAndAuth({
         ))}
       </div>
 
-      {/* Visuel central flottant + texte */}
+      {/* Visuel central animé à chaque changement d'étape */}
       <div
-        onClick={() => {
-          if (!isLastSlide) setSlideIndex((prev) => prev + 1);
-        }}
-        className="mx-auto flex w-full max-w-md flex-1 cursor-pointer flex-col items-center justify-center text-center"
+        key={currentSlide.id}
+        className="animate-slide-step mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center text-center"
       >
         <div className="animate-float-slow relative mb-8 flex h-44 w-44 items-center justify-center">
           <div
@@ -377,7 +386,7 @@ export function SplashAndAuth({
         </p>
       </div>
 
-      {/* Boutons du bas (style pilule verte de la vidéo) */}
+      {/* Bouton Suivant (manuel) ou Connexion / Création de compte à la dernière étape */}
       <div className="mx-auto flex w-full max-w-md flex-col gap-3">
         {isLastSlide ? (
           <div className="grid grid-cols-2 gap-3">
@@ -405,10 +414,11 @@ export function SplashAndAuth({
         ) : (
           <button
             type="button"
-            onClick={() => setSlideIndex(SLIDES.length - 1)}
-            className="min-h-[48px] w-full cursor-pointer rounded-full bg-emerald-500 px-5 text-sm font-bold text-slate-950 transition hover:bg-emerald-400 active:scale-[0.98]"
+            onClick={() => setSlideIndex((prev) => Math.min(SLIDES.length - 1, prev + 1))}
+            className="flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-emerald-500 px-5 text-sm font-bold text-slate-950 transition hover:bg-emerald-400 active:scale-[0.98]"
           >
-            Commencer
+            <span>Suivant</span>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </button>
         )}
       </div>
