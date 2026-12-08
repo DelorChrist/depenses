@@ -19,13 +19,17 @@ export function ConfirmModal({
 
   return (
     <div
+      onClick={onCancel}
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm"
       role="alertdialog"
       aria-modal="true"
       aria-labelledby="confirm-title"
       aria-describedby="confirm-message"
     >
-      <div className="glass-panel w-full max-w-sm rounded-2xl p-5">
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="glass-panel w-full max-w-sm rounded-2xl p-5"
+      >
         <div className="flex items-start gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-500/15 text-red-400">
             <AlertTriangle className="h-5 w-5" aria-hidden="true" />

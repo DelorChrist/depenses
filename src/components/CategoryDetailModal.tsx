@@ -1,5 +1,6 @@
-import { useState, type FormEvent } from 'react';
-import { Mic, Pencil, Plus, Receipt, Trash2, X } from 'lucide-react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { Mic, MicOff, Pencil, Plus, Receipt, Trash2, X } from 'lucide-react';
+import { useVoiceInput } from '../hooks/useVoiceInput';
 import type { ExpenseItem, ExpenseTitle } from '../types/expense';
 import {
   formatCurrency,
@@ -8,6 +9,7 @@ import {
   getTodayIsoDate,
 } from '../utils/calculations';
 import { COLOR_OPTIONS } from '../utils/icons';
+import { parseVoiceExpense } from '../utils/voiceParser';
 import { TitleIcon } from './TitleIcon';
 
 interface CategoryDetailModalProps {
@@ -20,9 +22,9 @@ interface CategoryDetailModalProps {
     amount: number;
     label: string;
     date: string;
+    isVoiceNote?: boolean;
   }) => void;
   onDeleteExpense: (id: string) => void;
-  onOpenVoice: () => void;
   onEditTitle: () => void;
   onDeleteTitle: () => void;
 }
@@ -34,14 +36,45 @@ export function CategoryDetailModal({
   onClose,
   onAddExpense,
   onDeleteExpense,
-  onOpenVoice,
   onEditTitle,
   onDeleteTitle,
 }: CategoryDetailModalProps) {
   const [amountInput, setAmountInput] = useState('');
   const [labelInput, setLabelInput] = useState('');
   const [dateInput, setDateInput] = useState(() => getTodayIsoDate());
+  const [usedVoice, setUsedVoice] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+
+  const {
+    isSupported,
+    isListening,
+    transcript,
+    error: voiceError,
+    startListening,
+    stopListening,
+    resetTranscript,
+  } = useVoiceInput();
+
+  useEffect(() => {
+    if (!title) {
+      stopListening();
+      resetTranscript();
+      setUsedVoice(false);
+    }
+  }, [title, stopListening, resetTranscript]);
+
+  useEffect(() => {
+    if (!transcript || !title) return;
+    const parsed = parseVoiceExpense(transcript, [title]);
+    if (parsed.amount !== null) {
+      setAmountInput(String(parsed.amount));
+    }
+    if (parsed.label) {
+      setLabelInput(parsed.label);
+    }
+    setUsedVoice(true);
+    setFormError(null);
+  }, [transcript, title]);
 
   if (!title) return null;
 
@@ -61,19 +94,26 @@ export function CategoryDetailModal({
       amount: numeric,
       label: labelInput.trim() || title.name,
       date: dateInput || getTodayIsoDate(),
+      isVoiceNote: usedVoice,
     });
     setAmountInput('');
     setLabelInput('');
+    setUsedVoice(false);
+    resetTranscript();
   };
 
   return (
     <div
+      onClick={onClose}
       className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/75 p-0 backdrop-blur-sm sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="category-detail-title"
     >
-      <div className="glass-panel flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl sm:rounded-2xl">
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="glass-panel flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl sm:rounded-2xl"
+      >
         {/* En-tête */}
         <div className="flex items-center justify-between gap-3 border-b border-white/10 p-4 sm:p-5">
           <div className="flex min-w-0 items-center gap-3">
@@ -131,20 +171,44 @@ export function CategoryDetailModal({
             </span>
             <button
               type="button"
-              onClick={onOpenVoice}
-              className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/25"
+              onClick={isListening ? stopListening : startListening}
+              disabled={!isSupported}
+              className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition ${
+                !isSupported
+                  ? 'cursor-not-allowed border-white/10 bg-white/5 text-slate-500'
+                  : isListening
+                  ? 'animate-pulse border-red-500/50 bg-red-600 text-white'
+                  : 'border-emerald-500/30 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25'
+              }`}
             >
-              <Mic className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Dicter</span>
+              {isListening ? (
+                <MicOff className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <Mic className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              <span>{isListening ? 'Écoute... Arrêter' : 'Dicter'}</span>
             </button>
           </div>
 
+          {(transcript || voiceError) && (
+            <div className="rounded-xl border border-white/10 bg-slate-900/70 px-3 py-2 text-xs">
+              {transcript && (
+                <p className="text-emerald-300">Dictée : "{transcript}"</p>
+              )}
+              {voiceError && (
+                <p role="alert" className="text-amber-300">
+                  {voiceError}
+                </p>
+              )}
+            </div>
+          )}
+
           <form
             onSubmit={handleSubmit}
-            className="rounded-2xl border border-white/10 bg-slate-900/60 p-3.5"
+            className="overflow-hidden rounded-2xl border border-white/10 bg-slate-900/60 p-3.5"
           >
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div>
+              <div className="min-w-0">
                 <label
                   htmlFor="detail-amount"
                   className="mb-1 block text-xs font-medium text-slate-300"
@@ -165,7 +229,7 @@ export function CategoryDetailModal({
                 />
               </div>
 
-              <div>
+              <div className="min-w-0 overflow-hidden">
                 <label
                   htmlFor="detail-date"
                   className="mb-1 block text-xs font-medium text-slate-300"
@@ -177,7 +241,7 @@ export function CategoryDetailModal({
                   type="date"
                   value={dateInput}
                   onChange={(e) => setDateInput(e.target.value)}
-                  className="min-h-[44px] w-full min-w-0 rounded-xl border border-white/15 bg-slate-950/80 px-3 text-base text-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30 sm:text-sm"
+                  className="box-border min-h-[44px] w-full min-w-0 max-w-full appearance-none rounded-xl border border-white/15 bg-slate-950/80 px-3 text-base text-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30 sm:text-sm"
                 />
               </div>
             </div>

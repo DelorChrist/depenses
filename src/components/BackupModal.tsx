@@ -26,12 +26,16 @@ export function BackupModal({
 
   return (
     <div
+      onClick={onClose}
       className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/75 p-0 backdrop-blur-sm sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="backup-modal-title"
     >
-      <div className="glass-panel max-h-[90dvh] w-full max-w-sm overflow-y-auto rounded-t-3xl p-5 sm:rounded-2xl sm:p-6">
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="glass-panel max-h-[90dvh] w-full max-w-sm overflow-y-auto rounded-t-3xl p-5 sm:rounded-2xl sm:p-6"
+      >
         <div className="flex items-center justify-between gap-3">
           <h2 id="backup-modal-title" className="text-lg font-bold text-white">
             Sauvegarde et application

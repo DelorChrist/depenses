@@ -9,7 +9,6 @@ import { NotificationsModal } from './components/NotificationsModal';
 import { ProfileModal, type UserProfile } from './components/ProfileModal';
 import { SplashAndAuth, type AuthUser } from './components/SplashAndAuth';
 import { TitleFormModal } from './components/TitleFormModal';
-import { VoiceExpenseModal } from './components/VoiceExpenseModal';
 import { useExpenses } from './hooks/useExpenses';
 import { usePullToRefresh } from './hooks/usePullToRefresh';
 import { usePwaInstall } from './hooks/usePwaInstall';
@@ -74,7 +73,6 @@ export function App() {
   const [detailTitleId, setDetailTitleId] = useState<string | null>(null);
   const [showAllCategories, setShowAllCategories] = useState(false);
 
-  const [isVoiceOpen, setIsVoiceOpen] = useState(false);
   const [isTitleModalOpen, setIsTitleModalOpen] = useState(false);
   const [isBackupOpen, setIsBackupOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
@@ -93,7 +91,6 @@ export function App() {
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   const hasOpenModal =
-    isVoiceOpen ||
     isTitleModalOpen ||
     isBackupOpen ||
     isProfileOpen ||
@@ -369,7 +366,6 @@ export function App() {
         onClose={() => setDetailTitleId(null)}
         onAddExpense={addExpense}
         onDeleteExpense={deleteExpense}
-        onOpenVoice={() => setIsVoiceOpen(true)}
         onEditTitle={() => {
           if (detailTitle) {
             setEditingTitle(detailTitle);
@@ -381,14 +377,6 @@ export function App() {
             setDeletingTitle(detailTitle);
           }
         }}
-      />
-
-      <VoiceExpenseModal
-        isOpen={isVoiceOpen}
-        titles={titles}
-        defaultTitleId={detailTitle?.id ?? selectedHeroTitleId ?? titles[0]?.id ?? null}
-        onClose={() => setIsVoiceOpen(false)}
-        onSave={addExpense}
       />
 
       <TitleFormModal
