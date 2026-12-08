@@ -50,7 +50,7 @@ export function App() {
     if (!isAuthenticated) return;
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute('content', '#FFFFFF');
+      meta.setAttribute('content', '#0F172A');
     }
   }, [isAuthenticated]);
   const {
@@ -226,10 +226,10 @@ export function App() {
   }
 
   return (
-    <div className="relative h-[100dvh] w-full max-w-full overflow-hidden bg-white text-slate-900">
+    <div className="app-full-bg relative h-[100dvh] w-full max-w-full overflow-hidden text-white">
       <div
         ref={scrollContainerRef}
-        className="pwa-safe-top relative mx-auto flex h-full w-full max-w-xl flex-col gap-4 overflow-y-auto px-4 pb-6 pt-4 sm:px-6 sm:pt-5"
+        className="pwa-safe-top relative mx-auto flex h-full w-full max-w-xl flex-col gap-4 overflow-y-auto px-4 pb-6 sm:px-6 sm:pt-5"
       >
         {(pullDistance > 10 || isRefreshing) && (
           <div
@@ -291,7 +291,7 @@ export function App() {
           className="flex flex-col gap-3 transition-all duration-300 ease-out"
         >
           <div className="flex items-center justify-between px-1">
-            <h2 className="text-base font-bold text-slate-900 sm:text-lg">
+            <h2 className="text-base font-bold text-white sm:text-lg">
               Catégories ({titles.length})
             </h2>
 
@@ -299,7 +299,7 @@ export function App() {
               <button
                 type="button"
                 onClick={() => setShowAllCategories((v) => !v)}
-                className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold text-blue-600 transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold text-blue-400 transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
               >
                 <span>{showAllCategories ? 'Réduire' : 'Voir tout'}</span>
                 {showAllCategories ? (
