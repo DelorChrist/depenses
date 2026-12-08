@@ -1,4 +1,5 @@
 import { AlertTriangle } from 'lucide-react';
+import { BottomSheetModal } from './BottomSheetModal';
 
 interface ConfirmModalProps {
   isOpen: boolean;
@@ -15,21 +16,16 @@ export function ConfirmModal({
   onCancel,
   onConfirm,
 }: ConfirmModalProps) {
-  if (!isOpen) return null;
-
   return (
-    <div
-      onClick={onCancel}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm"
+    <BottomSheetModal
+      isOpen={isOpen}
+      onClose={onCancel}
       role="alertdialog"
-      aria-modal="true"
-      aria-labelledby="confirm-title"
-      aria-describedby="confirm-message"
+      ariaLabelledBy="confirm-title"
+      ariaDescribedBy="confirm-message"
+      maxWidthClass="max-w-sm"
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="glass-panel w-full max-w-sm rounded-2xl p-5"
-      >
+      <div className="p-5">
         <div className="flex items-start gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-500/15 text-red-400">
             <AlertTriangle className="h-5 w-5" aria-hidden="true" />
@@ -61,6 +57,6 @@ export function ConfirmModal({
           </button>
         </div>
       </div>
-    </div>
+    </BottomSheetModal>
   );
 }

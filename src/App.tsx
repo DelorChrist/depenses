@@ -10,6 +10,7 @@ import { ProfileModal, type UserProfile } from './components/ProfileModal';
 import { SplashAndAuth, type AuthUser } from './components/SplashAndAuth';
 import { TitleFormModal } from './components/TitleFormModal';
 import { useExpenses } from './hooks/useExpenses';
+import { useNoonNotification } from './hooks/useNoonNotification';
 import { usePullToRefresh } from './hooks/usePullToRefresh';
 import { usePwaInstall } from './hooks/usePwaInstall';
 import type { ExpenseTitle } from './types/expense';
@@ -164,6 +165,14 @@ export function App() {
     () => getMonthlyTotal(expenses, activeMonth),
     [expenses, activeMonth]
   );
+
+  const {
+    isSupported: noonSupported,
+    permission: noonPermission,
+    enabled: noonEnabled,
+    toggleNoonReminder,
+    sendTestNotification,
+  } = useNoonNotification(monthlyTotal);
 
   const hasNotificationAlert = Boolean(
     profile.monthlyBudget &&
@@ -420,6 +429,11 @@ export function App() {
         monthlyTotal={monthlyTotal}
         monthlyBudget={profile.monthlyBudget}
         expenseCount={monthExpenses.length}
+        noonSupported={noonSupported}
+        noonEnabled={noonEnabled}
+        noonPermission={noonPermission}
+        onToggleNoonReminder={toggleNoonReminder}
+        onTestNoonNotification={sendTestNotification}
       />
 
       <ConfirmModal
