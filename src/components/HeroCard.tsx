@@ -2,11 +2,11 @@ import { useState } from 'react';
 import {
   ArrowDownLeft,
   ArrowUpRight,
+  Bell,
   Check,
   ChevronDown,
   Mic,
   Plus,
-  Smartphone,
 } from 'lucide-react';
 import type { ExpenseTitle } from '../types/expense';
 import {
@@ -29,8 +29,10 @@ interface HeroCardProps {
   onCurrentMonth: () => void;
   onNewTitle: () => void;
   onOpenVoice: () => void;
-  canInstallPwa: boolean;
-  onInstallPwa: () => void;
+  profileName: string;
+  hasNotificationAlert: boolean;
+  onOpenProfile: () => void;
+  onOpenNotifications: () => void;
   isCollapsed: boolean;
 }
 
@@ -45,8 +47,10 @@ export function HeroCard({
   onCurrentMonth,
   onNewTitle,
   onOpenVoice,
-  canInstallPwa,
-  onInstallPwa,
+  profileName,
+  hasNotificationAlert,
+  onOpenProfile,
+  onOpenNotifications,
   isCollapsed,
 }: HeroCardProps) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -80,37 +84,43 @@ export function HeroCard({
       }`}
     >
       <div className="glass-card relative overflow-visible rounded-3xl px-4 pb-6 pt-4 sm:px-6 sm:pb-7 sm:pt-5">
-        {/* Barre supérieure discrète : Logo + Mois actif + Installer */}
+        {/* Barre supérieure : Profil à gauche, Mois au centre, Cloche notifications à droite */}
         <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={onOpenProfile}
+            aria-label="Ouvrir mon profil"
+            title={profileName ? `Profil : ${profileName}` : 'Mon profil'}
+            className="flex h-10 cursor-pointer items-center gap-2 rounded-full border border-white/15 bg-slate-900/70 p-1 pr-3 transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+          >
             <img
               src="./icons/icon-192.png"
-              alt="Logo MesDepenses"
-              width={36}
-              height={36}
-              className="h-9 w-9 rounded-full border border-white/15 object-cover"
+              alt="Profil"
+              width={32}
+              height={32}
+              className="h-8 w-8 rounded-full object-cover"
             />
-            <span className="text-sm font-semibold text-slate-200">
-              MesDepenses
+            <span className="max-w-[90px] truncate text-xs font-semibold text-slate-200">
+              {profileName || 'Profil'}
             </span>
-          </div>
+          </button>
 
-          <div className="flex items-center gap-2">
-            <span className="rounded-full border border-white/10 bg-slate-900/70 px-3 py-1 text-xs font-medium text-slate-300">
-              {formatMonthLabel(activeMonth)}
-            </span>
-            {canInstallPwa && (
-              <button
-                type="button"
-                onClick={onInstallPwa}
-                aria-label="Installer l'application"
-                title="Installer l'application"
-                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-emerald-500/30 bg-emerald-500/15 text-emerald-300 transition hover:bg-emerald-500/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-              >
-                <Smartphone className="h-4 w-4" aria-hidden="true" />
-              </button>
+          <span className="rounded-full border border-white/10 bg-slate-900/70 px-3 py-1 text-xs font-medium text-slate-300">
+            {formatMonthLabel(activeMonth)}
+          </span>
+
+          <button
+            type="button"
+            onClick={onOpenNotifications}
+            aria-label="Notifications"
+            title="Notifications"
+            className="relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-slate-900/70 text-slate-200 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+          >
+            <Bell className="h-5 w-5" aria-hidden="true" />
+            {hasNotificationAlert && (
+              <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-amber-400 ring-2 ring-slate-900" />
             )}
-          </div>
+          </button>
         </div>
 
         {/* Sélecteur "Total v" + Montant principal centré */}

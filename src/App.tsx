@@ -6,6 +6,8 @@ import { CategoryDetailModal } from './components/CategoryDetailModal';
 import { CategoryRow } from './components/CategoryRow';
 import { ConfirmModal } from './components/ConfirmModal';
 import { HeroCard } from './components/HeroCard';
+import { NotificationsModal } from './components/NotificationsModal';
+import { ProfileModal, type UserProfile } from './components/ProfileModal';
 import { TitleFormModal } from './components/TitleFormModal';
 import { VoiceExpenseModal } from './components/VoiceExpenseModal';
 import { useExpenses } from './hooks/useExpenses';
@@ -46,6 +48,17 @@ export function App() {
   const [isVoiceOpen, setIsVoiceOpen] = useState(false);
   const [isTitleModalOpen, setIsTitleModalOpen] = useState(false);
   const [isBackupOpen, setIsBackupOpen] = useState(false);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+  const [profile, setProfile] = useState<UserProfile>(() => {
+    try {
+      const raw = localStorage.getItem('mes_depenses_profile_v1');
+      if (raw) return JSON.parse(raw) as UserProfile;
+    } catch {
+      // Ignorer
+    }
+    return { name: '', monthlyBudget: null };
+  });
   const [editingTitle, setEditingTitle] = useState<ExpenseTitle | null>(null);
   const [deletingTitle, setDeletingTitle] = useState<ExpenseTitle | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -54,8 +67,19 @@ export function App() {
     isVoiceOpen ||
     isTitleModalOpen ||
     isBackupOpen ||
+    isProfileOpen ||
+    isNotificationsOpen ||
     detailTitleId !== null ||
     deletingTitle !== null;
+
+  const handleSaveProfile = (nextProfile: UserProfile) => {
+    setProfile(nextProfile);
+    try {
+      localStorage.setItem('mes_depenses_profile_v1', JSON.stringify(nextProfile));
+    } catch {
+      // Ignorer
+    }
+  };
 
   const handleForceRefresh = useCallback(async () => {
     try {
@@ -87,6 +111,12 @@ export function App() {
   const monthlyTotal = useMemo(
     () => getMonthlyTotal(expenses, activeMonth),
     [expenses, activeMonth]
+  );
+
+  const hasNotificationAlert = Boolean(
+    profile.monthlyBudget &&
+      profile.monthlyBudget > 0 &&
+      monthlyTotal / profile.monthlyBudget >= 0.8
   );
 
   const detailTitle = useMemo(
@@ -193,8 +223,10 @@ export function App() {
             setIsTitleModalOpen(true);
           }}
           onOpenVoice={() => setIsVoiceOpen(true)}
-          canInstallPwa={canInstall}
-          onInstallPwa={promptInstall}
+          profileName={profile.name}
+          hasNotificationAlert={hasNotificationAlert}
+          onOpenProfile={() => setIsProfileOpen(true)}
+          onOpenNotifications={() => setIsNotificationsOpen(true)}
           isCollapsed={showAllCategories}
         />
 
@@ -338,6 +370,22 @@ export function App() {
         onForceRefresh={handleForceRefresh}
         canInstallPwa={canInstall}
         onInstallPwa={promptInstall}
+      />
+
+      <ProfileModal
+        isOpen={isProfileOpen}
+        profile={profile}
+        onClose={() => setIsProfileOpen(false)}
+        onSave={handleSaveProfile}
+      />
+
+      <NotificationsModal
+        isOpen={isNotificationsOpen}
+        onClose={() => setIsNotificationsOpen(false)}
+        activeMonth={activeMonth}
+        monthlyTotal={monthlyTotal}
+        monthlyBudget={profile.monthlyBudget}
+        expenseCount={monthExpenses.length}
       />
 
       <ConfirmModal
