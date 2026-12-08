@@ -10,7 +10,7 @@ interface BottomSheetModalProps {
   children: ReactNode;
 }
 
-const SWIPE_CLOSE_THRESHOLD = 90;
+const SWIPE_CLOSE_THRESHOLD = 85;
 const EXIT_DURATION_MS = 260;
 
 export function BottomSheetModal({
@@ -29,10 +29,16 @@ export function BottomSheetModal({
   const dragYRef = useRef(0);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const closeTimerRef = useRef<number | null>(null);
+  const isClosingRef = useRef(false);
+
+  useEffect(() => {
+    isClosingRef.current = isClosing;
+  }, [isClosing]);
 
   useEffect(() => {
     if (isOpen) {
       setIsClosing(false);
+      isClosingRef.current = false;
       setDragY(0);
       dragYRef.current = 0;
     }
@@ -44,14 +50,16 @@ export function BottomSheetModal({
   }, [isOpen]);
 
   const triggerClose = useCallback(() => {
-    if (isClosing) return;
+    if (isClosingRef.current) return;
+    isClosingRef.current = true;
     setIsClosing(true);
     closeTimerRef.current = window.setTimeout(() => {
+      isClosingRef.current = false;
       setIsClosing(false);
       setDragY(0);
       onClose();
     }, EXIT_DURATION_MS);
-  }, [isClosing, onClose]);
+  }, [onClose]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -64,43 +72,70 @@ export function BottomSheetModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, triggerClose]);
 
-  if (!isOpen) return null;
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!isOpen || !panel) return;
 
-  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
-    if (isClosing) return;
-    // Ne démarrer le glisser que si on est tout en haut du contenu scrollable
-    const target = e.target as HTMLElement;
-    const scrollable = target.closest('[data-sheet-scroll]') as HTMLElement | null;
-    if (scrollable && scrollable.scrollTop > 2) return;
+    const onTouchStart = (e: TouchEvent) => {
+      if (isClosingRef.current) return;
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
 
-    startYRef.current = e.touches[0]?.clientY ?? null;
-  };
+      // Ne pas interférer avec les champs de saisie ou les boutons
+      const tag = target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
-  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
-    if (isClosing || startYRef.current === null) return;
-    const currentY = e.touches[0]?.clientY ?? startYRef.current;
-    const delta = currentY - startYRef.current;
-    if (delta > 0) {
-      dragYRef.current = delta;
-      setDragY(delta);
-    } else {
+      const scrollable = target.closest('[data-sheet-scroll]') as HTMLElement | null;
+      if (scrollable && scrollable.scrollTop > 2) {
+        startYRef.current = null;
+        return;
+      }
+
+      startYRef.current = e.touches[0]?.clientY ?? null;
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (isClosingRef.current || startYRef.current === null) return;
+      const currentY = e.touches[0]?.clientY ?? startYRef.current;
+      const delta = currentY - startYRef.current;
+
+      if (delta > 6) {
+        if (e.cancelable) {
+          e.preventDefault();
+        }
+        dragYRef.current = delta;
+        setDragY(delta);
+      } else if (delta < -6 && dragYRef.current === 0) {
+        // L'utilisateur scrolle vers le haut dans le contenu
+        startYRef.current = null;
+      }
+    };
+
+    const onTouchEnd = () => {
+      if (isClosingRef.current || startYRef.current === null) return;
+      const finalDrag = dragYRef.current;
+      startYRef.current = null;
       dragYRef.current = 0;
-      setDragY(0);
-    }
-  };
 
-  const handleTouchEnd = () => {
-    if (isClosing || startYRef.current === null) return;
-    const finalDrag = dragYRef.current;
-    startYRef.current = null;
-    dragYRef.current = 0;
+      if (finalDrag >= SWIPE_CLOSE_THRESHOLD) {
+        triggerClose();
+      } else {
+        setDragY(0);
+      }
+    };
 
-    if (finalDrag >= SWIPE_CLOSE_THRESHOLD) {
-      triggerClose();
-    } else {
-      setDragY(0);
-    }
-  };
+    panel.addEventListener('touchstart', onTouchStart, { passive: true });
+    panel.addEventListener('touchmove', onTouchMove, { passive: false });
+    panel.addEventListener('touchend', onTouchEnd, { passive: true });
+
+    return () => {
+      panel.removeEventListener('touchstart', onTouchStart);
+      panel.removeEventListener('touchmove', onTouchMove);
+      panel.removeEventListener('touchend', onTouchEnd);
+    };
+  }, [isOpen, triggerClose]);
+
+  if (!isOpen) return null;
 
   return (
     <div
@@ -116,9 +151,6 @@ export function BottomSheetModal({
       <div
         ref={panelRef}
         onClick={(e) => e.stopPropagation()}
-        onTouchStart={handleTouchStart}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={handleTouchEnd}
         style={{
           transform: isClosing
             ? 'translateY(100%)'
@@ -137,9 +169,9 @@ export function BottomSheetModal({
         {/* Poignée visuelle pour glisser vers le bas */}
         <div
           aria-hidden="true"
-          className="flex shrink-0 justify-center pb-1 pt-2.5 sm:hidden"
+          className="flex shrink-0 touch-none justify-center pb-2 pt-3 sm:hidden"
         >
-          <span className="h-1 w-10 rounded-full bg-white/25" />
+          <span className="h-1.5 w-12 rounded-full bg-white/30" />
         </div>
 
         {children}
