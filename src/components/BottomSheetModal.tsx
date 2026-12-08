@@ -11,7 +11,7 @@ interface BottomSheetModalProps {
 }
 
 const SWIPE_CLOSE_THRESHOLD = 85;
-const EXIT_DURATION_MS = 260;
+const EXIT_DURATION_MS = 340;
 
 export function BottomSheetModal({
   isOpen,
@@ -144,7 +144,7 @@ export function BottomSheetModal({
       aria-modal="true"
       aria-labelledby={ariaLabelledBy}
       aria-describedby={ariaDescribedBy}
-      className={`fixed inset-0 z-50 flex items-end justify-center bg-slate-950/75 p-0 backdrop-blur-sm transition-opacity duration-250 sm:items-center sm:p-4 ${
+      className={`fixed inset-0 z-50 flex items-end justify-center bg-slate-950/75 p-0 backdrop-blur-sm transition-opacity duration-350 ease-out sm:items-center sm:p-4 ${
         isClosing ? 'opacity-0' : 'animate-backdrop-in opacity-100'
       }`}
     >
@@ -160,7 +160,7 @@ export function BottomSheetModal({
           transition:
             dragY > 0 && !isClosing
               ? 'none'
-              : 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)',
+              : 'transform 340ms cubic-bezier(0.22, 1, 0.36, 1)',
         }}
         className={`glass-panel flex max-h-[94dvh] w-full ${maxWidthClass} flex-col overflow-hidden rounded-t-3xl sm:rounded-2xl ${
           !isClosing && dragY === 0 ? 'animate-sheet-in' : ''

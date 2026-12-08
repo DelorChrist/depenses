@@ -237,7 +237,9 @@ export function App() {
     <div className="relative h-[100dvh] w-full max-w-full overflow-hidden bg-white text-slate-900">
       <div
         ref={scrollContainerRef}
-        className="pwa-safe-top relative mx-auto flex h-full w-full max-w-xl flex-col overflow-y-auto px-4 sm:px-6 sm:pt-4"
+        className={`pwa-safe-top relative mx-auto flex h-full w-full max-w-xl flex-col overflow-y-auto px-4 transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] sm:px-6 sm:pt-4 ${
+          hasOpenModal ? 'scale-[0.97] opacity-80' : 'scale-100 opacity-100'
+        }`}
       >
         {(pullDistance > 10 || isRefreshing) && (
           <div

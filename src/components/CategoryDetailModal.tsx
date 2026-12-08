@@ -277,77 +277,81 @@ export function CategoryDetailModal({
 
             <form
               onSubmit={handleSubmit}
-              className="flex flex-col gap-2.5 rounded-2xl border border-white/10 bg-slate-900/60 p-3"
+              className="flex flex-col rounded-2xl border border-white/10 bg-slate-900/60 p-3"
             >
               <div
-                className={`flex flex-col gap-2.5 overflow-hidden transition-all duration-300 ease-out ${
+                className={`grid transition-[grid-template-rows,opacity,margin] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   isListingScrolled
-                    ? 'max-h-0 opacity-0'
-                    : 'max-h-[220px] opacity-100'
+                    ? 'mb-0 grid-rows-[0fr] opacity-0'
+                    : 'mb-2.5 grid-rows-[1fr] opacity-100'
                 }`}
               >
-                <div className="grid grid-cols-2 gap-2.5">
-                  <div className="min-w-0">
-                    <label
-                      htmlFor="detail-amount"
-                      className="mb-1 block text-[11px] font-medium text-slate-300"
-                    >
-                      Montant (FCFA)
-                    </label>
-                    <input
-                      ref={amountInputRef}
-                      id="detail-amount"
-                      type="text"
-                      inputMode="decimal"
-                      placeholder="5000"
-                      value={amountInput}
-                      onChange={(e) => {
-                        setAmountInput(e.target.value);
-                        if (formError) setFormError(null);
-                      }}
-                      className="min-h-[42px] w-full min-w-0 rounded-xl border border-white/15 bg-slate-950/80 px-3 text-base text-white placeholder:text-slate-500 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30 sm:text-sm"
-                    />
-                  </div>
+                <div className="min-h-0 overflow-hidden">
+                  <div className="flex flex-col gap-2.5">
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <div className="min-w-0">
+                        <label
+                          htmlFor="detail-amount"
+                          className="mb-1 block text-[11px] font-medium text-slate-300"
+                        >
+                          Montant (FCFA)
+                        </label>
+                        <input
+                          ref={amountInputRef}
+                          id="detail-amount"
+                          type="text"
+                          inputMode="decimal"
+                          placeholder="5000"
+                          value={amountInput}
+                          onChange={(e) => {
+                            setAmountInput(e.target.value);
+                            if (formError) setFormError(null);
+                          }}
+                          className="min-h-[42px] w-full min-w-0 rounded-xl border border-white/15 bg-slate-950/80 px-3 text-base text-white placeholder:text-slate-500 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30 sm:text-sm"
+                        />
+                      </div>
 
-                  <div className="min-w-0 overflow-hidden">
-                    <label
-                      htmlFor="detail-date"
-                      className="mb-1 block text-[11px] font-medium text-slate-300"
-                    >
-                      Date
-                    </label>
-                    <input
-                      id="detail-date"
-                      type="date"
-                      value={dateInput}
-                      onChange={(e) => setDateInput(e.target.value)}
-                      className="box-border min-h-[42px] w-full min-w-0 max-w-full appearance-none rounded-xl border border-white/15 bg-slate-950/80 px-2.5 text-base text-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30 sm:text-sm"
-                    />
+                      <div className="min-w-0 overflow-hidden">
+                        <label
+                          htmlFor="detail-date"
+                          className="mb-1 block text-[11px] font-medium text-slate-300"
+                        >
+                          Date
+                        </label>
+                        <input
+                          id="detail-date"
+                          type="date"
+                          value={dateInput}
+                          onChange={(e) => setDateInput(e.target.value)}
+                          className="box-border min-h-[42px] w-full min-w-0 max-w-full appearance-none rounded-xl border border-white/15 bg-slate-950/80 px-2.5 text-base text-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30 sm:text-sm"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="min-w-0">
+                      <label
+                        htmlFor="detail-label"
+                        className="mb-1 block text-[11px] font-medium text-slate-300"
+                      >
+                        Libellé
+                      </label>
+                      <input
+                        id="detail-label"
+                        type="text"
+                        placeholder="Ex. Heure de conduite"
+                        value={labelInput}
+                        onChange={(e) => setLabelInput(e.target.value)}
+                        className="min-h-[42px] w-full min-w-0 rounded-xl border border-white/15 bg-slate-950/80 px-3 text-base text-white placeholder:text-slate-500 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30 sm:text-sm"
+                      />
+                    </div>
+
+                    {formError && (
+                      <p role="alert" className="text-xs font-medium text-red-400">
+                        {formError}
+                      </p>
+                    )}
                   </div>
                 </div>
-
-                <div className="min-w-0">
-                  <label
-                    htmlFor="detail-label"
-                    className="mb-1 block text-[11px] font-medium text-slate-300"
-                  >
-                    Libellé
-                  </label>
-                  <input
-                    id="detail-label"
-                    type="text"
-                    placeholder="Ex. Heure de conduite"
-                    value={labelInput}
-                    onChange={(e) => setLabelInput(e.target.value)}
-                    className="min-h-[42px] w-full min-w-0 rounded-xl border border-white/15 bg-slate-950/80 px-3 text-base text-white placeholder:text-slate-500 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30 sm:text-sm"
-                  />
-                </div>
-
-                {formError && (
-                  <p role="alert" className="text-xs font-medium text-red-400">
-                    {formError}
-                  </p>
-                )}
               </div>
 
               <button
