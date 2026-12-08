@@ -164,7 +164,7 @@ export function App() {
 
   return (
     <div className="relative min-h-[100dvh] w-full max-w-full overflow-x-clip bg-white text-slate-900">
-      <div className="relative mx-auto flex w-full max-w-xl flex-col gap-5 px-4 pb-24 pt-[max(1rem,env(safe-area-inset-top))] sm:px-6 sm:pt-5">
+      <div className="pwa-safe-top relative mx-auto flex w-full max-w-xl flex-col gap-5 px-4 pb-24 pt-4 sm:px-6 sm:pt-5">
         {(pullDistance > 10 || isRefreshing) && (
           <div
             aria-label="Actualisation"

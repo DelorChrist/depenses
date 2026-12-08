@@ -47,6 +47,12 @@
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
+@media (display-mode: standalone) {
+  .pwa-safe-top {
+    padding-top: max(3.5rem, env(safe-area-inset-top));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
