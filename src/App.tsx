@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { ChevronDown, ChevronUp, FolderPlus } from 'lucide-react';
+import { useCallback, useMemo, useState } from 'react';
+import { ChevronDown, ChevronUp, FolderPlus, RefreshCw } from 'lucide-react';
 import { BackupModal } from './components/BackupModal';
 import { BottomDock } from './components/BottomDock';
 import { CategoryDetailModal } from './components/CategoryDetailModal';
@@ -9,6 +9,7 @@ import { HeroCard } from './components/HeroCard';
 import { TitleFormModal } from './components/TitleFormModal';
 import { VoiceExpenseModal } from './components/VoiceExpenseModal';
 import { useExpenses } from './hooks/useExpenses';
+import { usePullToRefresh } from './hooks/usePullToRefresh';
 import { usePwaInstall } from './hooks/usePwaInstall';
 import type { ExpenseTitle } from './types/expense';
 import {
@@ -48,6 +49,35 @@ export function App() {
   const [editingTitle, setEditingTitle] = useState<ExpenseTitle | null>(null);
   const [deletingTitle, setDeletingTitle] = useState<ExpenseTitle | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+
+  const hasOpenModal =
+    isVoiceOpen ||
+    isTitleModalOpen ||
+    isBackupOpen ||
+    detailTitleId !== null ||
+    deletingTitle !== null;
+
+  const handleForceRefresh = useCallback(async () => {
+    try {
+      if ('serviceWorker' in navigator) {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (reg) {
+          await reg.update();
+          if (reg.waiting) {
+            reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+          }
+        }
+      }
+    } catch {
+      // Ignorer et recharger directement
+    }
+    window.location.reload();
+  }, []);
+
+  const { pullDistance, isReady, isRefreshing } = usePullToRefresh({
+    disabled: hasOpenModal,
+    onRefresh: handleForceRefresh,
+  });
 
   const monthExpenses = useMemo(
     () => filterExpensesByMonth(expenses, activeMonth),
@@ -115,6 +145,30 @@ export function App() {
       </div>
 
       <div className="relative mx-auto flex w-full max-w-xl flex-col gap-5 px-4 pb-28 pt-4 sm:px-6 sm:pt-6">
+        {(pullDistance > 10 || isRefreshing) && (
+          <div
+            aria-live="polite"
+            className="flex items-center justify-center gap-2 rounded-full border border-blue-500/30 bg-slate-900/90 px-4 py-2 text-xs font-semibold text-blue-200 shadow-lg transition-all duration-150"
+            style={{
+              transform: `translateY(${isRefreshing ? 0 : Math.max(0, pullDistance - 24)}px)`,
+            }}
+          >
+            <RefreshCw
+              className={`h-3.5 w-3.5 text-blue-400 ${
+                isRefreshing || isReady ? 'animate-spin' : ''
+              }`}
+              aria-hidden="true"
+            />
+            <span>
+              {isRefreshing
+                ? 'Actualisation en cours...'
+                : isReady
+                ? 'Relâchez pour actualiser'
+                : 'Glissez pour actualiser'}
+            </span>
+          </div>
+        )}
+
         {statusMessage && (
           <div
             role="status"
@@ -281,6 +335,7 @@ export function App() {
         onClose={() => setIsBackupOpen(false)}
         onExportJson={handleExport}
         onImportJson={handleImport}
+        onForceRefresh={handleForceRefresh}
         canInstallPwa={canInstall}
         onInstallPwa={promptInstall}
       />

@@ -1,11 +1,12 @@
 import { useRef } from 'react';
-import { Download, Smartphone, Upload, X } from 'lucide-react';
+import { Download, RefreshCw, Smartphone, Upload, X } from 'lucide-react';
 
 interface BackupModalProps {
   isOpen: boolean;
   onClose: () => void;
   onExportJson: () => void;
   onImportJson: (file: File) => void;
+  onForceRefresh: () => void;
   canInstallPwa: boolean;
   onInstallPwa: () => void;
 }
@@ -15,6 +16,7 @@ export function BackupModal({
   onClose,
   onExportJson,
   onImportJson,
+  onForceRefresh,
   canInstallPwa,
   onInstallPwa,
 }: BackupModalProps) {
@@ -58,6 +60,18 @@ export function BackupModal({
               <span>Installer l'application</span>
             </button>
           )}
+
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              onForceRefresh();
+            }}
+            className="flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 text-sm font-medium text-white transition hover:bg-white/10"
+          >
+            <RefreshCw className="h-4 w-4 text-blue-400" aria-hidden="true" />
+            <span>Actualiser l'application</span>
+          </button>
 
           <button
             type="button"
