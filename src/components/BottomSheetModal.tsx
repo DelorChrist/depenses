@@ -162,7 +162,7 @@ export function BottomSheetModal({
               ? 'none'
               : 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)',
         }}
-        className={`glass-panel flex max-h-[90dvh] w-full ${maxWidthClass} flex-col overflow-hidden rounded-t-3xl sm:rounded-2xl ${
+        className={`glass-panel flex max-h-[94dvh] w-full ${maxWidthClass} flex-col overflow-hidden rounded-t-3xl sm:rounded-2xl ${
           !isClosing && dragY === 0 ? 'animate-sheet-in' : ''
         }`}
       >

@@ -48,8 +48,11 @@ export function CategoryDetailModal({
   const [voiceStep, setVoiceStep] = useState<VoiceStep>('amount');
   const [usedVoice, setUsedVoice] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [isListingScrolled, setIsListingScrolled] = useState(false);
 
   const activeCaptureStepRef = useRef<VoiceStep>('amount');
+  const listScrollRef = useRef<HTMLDivElement | null>(null);
+  const amountInputRef = useRef<HTMLInputElement | null>(null);
 
   const {
     isSupported,
@@ -67,6 +70,7 @@ export function CategoryDetailModal({
       resetTranscript();
       setUsedVoice(false);
       setVoiceStep('amount');
+      setIsListingScrolled(false);
       activeCaptureStepRef.current = 'amount';
     }
   }, [title, stopListening, resetTranscript]);
@@ -109,6 +113,10 @@ export function CategoryDetailModal({
   }, [isListening, transcript]);
 
   const handleDicterClick = () => {
+    if (isListingScrolled) {
+      setIsListingScrolled(false);
+      listScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+    }
     if (isListening) {
       stopListening();
       return;
@@ -117,12 +125,22 @@ export function CategoryDetailModal({
     startListening();
   };
 
-  const colorStyle = title ? COLOR_OPTIONS[title.color] ?? COLOR_OPTIONS.blue : COLOR_OPTIONS.blue;
+  const colorStyle = title
+    ? COLOR_OPTIONS[title.color] ?? COLOR_OPTIONS.blue
+    : COLOR_OPTIONS.blue;
   const categoryTotal = expenses.reduce((sum, e) => sum + e.amount, 0);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!title) return;
+
+    if (isListingScrolled) {
+      setIsListingScrolled(false);
+      listScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+      window.setTimeout(() => amountInputRef.current?.focus(), 200);
+      return;
+    }
+
     const numeric = parseFloat(amountInput.replace(',', '.'));
     if (Number.isNaN(numeric) || numeric <= 0) {
       setFormError('Veuillez saisir un montant valide supérieur à 0.');
@@ -144,6 +162,16 @@ export function CategoryDetailModal({
     resetTranscript();
   };
 
+  const handleListingScroll = () => {
+    const el = listScrollRef.current;
+    if (!el) return;
+    if (el.scrollTop > 20 && !isListingScrolled) {
+      setIsListingScrolled(true);
+    } else if (el.scrollTop <= 4 && isListingScrolled) {
+      setIsListingScrolled(false);
+    }
+  };
+
   return (
     <BottomSheetModal
       isOpen={title !== null}
@@ -153,17 +181,17 @@ export function CategoryDetailModal({
       {title && (
         <>
           {/* En-tête fixe */}
-          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 px-4 pb-3 pt-2 sm:p-5">
+          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/10 px-4 pb-2.5 pt-1 sm:p-5">
             <div className="flex min-w-0 items-center gap-3">
               <div
-                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${colorStyle.badgeBg} ${colorStyle.badgeText}`}
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${colorStyle.badgeBg} ${colorStyle.badgeText}`}
               >
                 <TitleIcon name={title.icon} className="h-5 w-5" />
               </div>
               <div className="min-w-0">
                 <h2
                   id="category-detail-title"
-                  className="truncate text-lg font-bold text-white"
+                  className="truncate text-base font-bold text-white sm:text-lg"
                 >
                   {title.name}
                 </h2>
@@ -173,12 +201,12 @@ export function CategoryDetailModal({
               </div>
             </div>
 
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-0.5">
               <button
                 type="button"
                 onClick={onEditTitle}
                 aria-label="Modifier cette catégorie"
-                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl text-slate-400 transition hover:bg-white/10 hover:text-white"
+                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl text-slate-400 transition hover:bg-white/10 hover:text-white"
               >
                 <Pencil className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -186,7 +214,7 @@ export function CategoryDetailModal({
                 type="button"
                 onClick={onDeleteTitle}
                 aria-label="Supprimer cette catégorie"
-                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl text-slate-400 transition hover:bg-red-500/15 hover:text-red-400"
+                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl text-slate-400 transition hover:bg-red-500/15 hover:text-red-400"
               >
                 <Trash2 className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -194,16 +222,16 @@ export function CategoryDetailModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Fermer"
-                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl text-slate-400 transition hover:bg-white/10 hover:text-white"
+                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl text-slate-400 transition hover:bg-white/10 hover:text-white"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
           </div>
 
-          {/* Zone d'ajout FIXE (toujours visible même avec beaucoup de dépenses) */}
-          <div className="shrink-0 border-b border-white/10 p-4 sm:px-5">
-            <div className="mb-3 flex items-center justify-between gap-2">
+          {/* Zone d'ajout compacte : se replie au scroll pour laisser la liste monter, tout en gardant Ajouter visible */}
+          <div className="shrink-0 border-b border-white/10 px-4 py-3 sm:px-5">
+            <div className="mb-2 flex items-center justify-between gap-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
                 Ajouter une dépense
               </span>
@@ -211,7 +239,7 @@ export function CategoryDetailModal({
                 type="button"
                 onClick={handleDicterClick}
                 disabled={!isSupported}
-                className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition ${
+                className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition ${
                   !isSupported
                     ? 'cursor-not-allowed border-white/10 bg-white/5 text-slate-500'
                     : isListening
@@ -234,8 +262,8 @@ export function CategoryDetailModal({
               </button>
             </div>
 
-            {(transcript || voiceError) && (
-              <div className="mb-3 rounded-xl border border-white/10 bg-slate-900/70 px-3 py-2 text-xs">
+            {(transcript || voiceError) && !isListingScrolled && (
+              <div className="mb-2 rounded-xl border border-white/10 bg-slate-900/70 px-3 py-1.5 text-xs">
                 {transcript && (
                   <p className="text-emerald-300">Dictée : "{transcript}"</p>
                 )}
@@ -249,73 +277,82 @@ export function CategoryDetailModal({
 
             <form
               onSubmit={handleSubmit}
-              className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-slate-900/60 p-3.5"
+              className="flex flex-col gap-2.5 rounded-2xl border border-white/10 bg-slate-900/60 p-3"
             >
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div
+                className={`flex flex-col gap-2.5 overflow-hidden transition-all duration-300 ease-out ${
+                  isListingScrolled
+                    ? 'max-h-0 opacity-0'
+                    : 'max-h-[220px] opacity-100'
+                }`}
+              >
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="min-w-0">
+                    <label
+                      htmlFor="detail-amount"
+                      className="mb-1 block text-[11px] font-medium text-slate-300"
+                    >
+                      Montant (FCFA)
+                    </label>
+                    <input
+                      ref={amountInputRef}
+                      id="detail-amount"
+                      type="text"
+                      inputMode="decimal"
+                      placeholder="5000"
+                      value={amountInput}
+                      onChange={(e) => {
+                        setAmountInput(e.target.value);
+                        if (formError) setFormError(null);
+                      }}
+                      className="min-h-[42px] w-full min-w-0 rounded-xl border border-white/15 bg-slate-950/80 px-3 text-base text-white placeholder:text-slate-500 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30 sm:text-sm"
+                    />
+                  </div>
+
+                  <div className="min-w-0 overflow-hidden">
+                    <label
+                      htmlFor="detail-date"
+                      className="mb-1 block text-[11px] font-medium text-slate-300"
+                    >
+                      Date
+                    </label>
+                    <input
+                      id="detail-date"
+                      type="date"
+                      value={dateInput}
+                      onChange={(e) => setDateInput(e.target.value)}
+                      className="box-border min-h-[42px] w-full min-w-0 max-w-full appearance-none rounded-xl border border-white/15 bg-slate-950/80 px-2.5 text-base text-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30 sm:text-sm"
+                    />
+                  </div>
+                </div>
+
                 <div className="min-w-0">
                   <label
-                    htmlFor="detail-amount"
-                    className="mb-1 block text-xs font-medium text-slate-300"
+                    htmlFor="detail-label"
+                    className="mb-1 block text-[11px] font-medium text-slate-300"
                   >
-                    Montant (FCFA)
+                    Libellé
                   </label>
                   <input
-                    id="detail-amount"
+                    id="detail-label"
                     type="text"
-                    inputMode="decimal"
-                    placeholder="5000"
-                    value={amountInput}
-                    onChange={(e) => {
-                      setAmountInput(e.target.value);
-                      if (formError) setFormError(null);
-                    }}
-                    className="min-h-[44px] w-full min-w-0 rounded-xl border border-white/15 bg-slate-950/80 px-3 text-base text-white placeholder:text-slate-500 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30 sm:text-sm"
+                    placeholder="Ex. Heure de conduite"
+                    value={labelInput}
+                    onChange={(e) => setLabelInput(e.target.value)}
+                    className="min-h-[42px] w-full min-w-0 rounded-xl border border-white/15 bg-slate-950/80 px-3 text-base text-white placeholder:text-slate-500 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30 sm:text-sm"
                   />
                 </div>
 
-                <div className="min-w-0 overflow-hidden">
-                  <label
-                    htmlFor="detail-date"
-                    className="mb-1 block text-xs font-medium text-slate-300"
-                  >
-                    Date
-                  </label>
-                  <input
-                    id="detail-date"
-                    type="date"
-                    value={dateInput}
-                    onChange={(e) => setDateInput(e.target.value)}
-                    className="box-border min-h-[44px] w-full min-w-0 max-w-full appearance-none rounded-xl border border-white/15 bg-slate-950/80 px-3 text-base text-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30 sm:text-sm"
-                  />
-                </div>
+                {formError && (
+                  <p role="alert" className="text-xs font-medium text-red-400">
+                    {formError}
+                  </p>
+                )}
               </div>
-
-              <div className="min-w-0">
-                <label
-                  htmlFor="detail-label"
-                  className="mb-1 block text-xs font-medium text-slate-300"
-                >
-                  Libellé
-                </label>
-                <input
-                  id="detail-label"
-                  type="text"
-                  placeholder="Ex. Heure de conduite"
-                  value={labelInput}
-                  onChange={(e) => setLabelInput(e.target.value)}
-                  className="min-h-[44px] w-full min-w-0 rounded-xl border border-white/15 bg-slate-950/80 px-3 text-base text-white placeholder:text-slate-500 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30 sm:text-sm"
-                />
-              </div>
-
-              {formError && (
-                <p role="alert" className="text-xs font-medium text-red-400">
-                  {formError}
-                </p>
-              )}
 
               <button
                 type="submit"
-                className="flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-bold text-white shadow-lg shadow-blue-950/40 transition hover:bg-blue-500 active:scale-[0.99]"
+                className="flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-bold text-white shadow-lg shadow-blue-950/40 transition hover:bg-blue-500 active:scale-[0.99]"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 <span>Ajouter</span>
@@ -323,10 +360,12 @@ export function CategoryDetailModal({
             </form>
           </div>
 
-          {/* Listing scrollable uniquement */}
+          {/* Listing scrollable : affiche 5 dépenses sans scroll, puis monte au scroll */}
           <div
+            ref={listScrollRef}
+            onScroll={handleListingScroll}
             data-sheet-scroll="true"
-            className="min-h-0 flex-1 overflow-y-auto p-4 sm:px-5"
+            className="min-h-0 flex-1 overflow-y-auto px-4 py-3 sm:px-5"
           >
             {expenses.length === 0 ? (
               <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-white/10 py-6 text-center">
@@ -336,11 +375,11 @@ export function CategoryDetailModal({
                 </p>
               </div>
             ) : (
-              <ul className="flex flex-col gap-2">
+              <ul className="flex flex-col gap-1.5 pb-4">
                 {expenses.map((expense) => (
                   <li
                     key={expense.id}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-slate-900/50 px-3.5 py-2.5"
+                    className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-slate-900/50 px-3 py-2"
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
@@ -354,12 +393,12 @@ export function CategoryDetailModal({
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-[11px] text-slate-400">
                         {formatShortDate(expense.date)}
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5">
                       <span className="text-sm font-bold text-white">
                         {formatCurrency(expense.amount)}
                       </span>
@@ -367,7 +406,7 @@ export function CategoryDetailModal({
                         type="button"
                         onClick={() => onDeleteExpense(expense.id)}
                         aria-label={`Supprimer ${expense.label}`}
-                        className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl text-slate-400 transition hover:bg-red-500/15 hover:text-red-400"
+                        className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl text-slate-400 transition hover:bg-red-500/15 hover:text-red-400"
                       >
                         <Trash2 className="h-4 w-4" aria-hidden="true" />
                       </button>
