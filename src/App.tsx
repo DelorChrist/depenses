@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { ChevronDown, ChevronUp, FolderPlus, RefreshCw } from 'lucide-react';
+import { ChevronDown, ChevronUp, FolderPlus, Mic, RefreshCw } from 'lucide-react';
 import { BackupModal } from './components/BackupModal';
 import { CategoryDetailModal } from './components/CategoryDetailModal';
 import { CategoryRow } from './components/CategoryRow';
@@ -163,17 +163,8 @@ export function App() {
   };
 
   return (
-    <div className="relative min-h-[100dvh] w-full max-w-full overflow-x-clip bg-[#0F172A] text-white">
-      {/* Lueur d'arrière-plan subtile */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 overflow-hidden"
-      >
-        <div className="absolute -left-24 -top-24 h-80 w-80 rounded-full bg-blue-700/20 blur-3xl" />
-        <div className="absolute -right-24 top-1/3 h-80 w-80 rounded-full bg-emerald-600/15 blur-3xl" />
-      </div>
-
-      <div className="relative mx-auto flex w-full max-w-xl flex-col gap-4 px-4 pb-10 pt-[max(1rem,env(safe-area-inset-top))] sm:gap-5 sm:px-6 sm:pt-6">
+    <div className="relative min-h-[100dvh] w-full max-w-full overflow-x-clip bg-white text-slate-900">
+      <div className="relative mx-auto flex w-full max-w-xl flex-col gap-5 px-4 pb-24 pt-[max(1rem,env(safe-area-inset-top))] sm:px-6 sm:pt-5">
         {(pullDistance > 10 || isRefreshing) && (
           <div
             aria-label="Actualisation"
@@ -221,7 +212,6 @@ export function App() {
             setEditingTitle(null);
             setIsTitleModalOpen(true);
           }}
-          onOpenVoice={() => setIsVoiceOpen(true)}
           profileName={profile.name}
           hasNotificationAlert={hasNotificationAlert}
           onOpenProfile={() => setIsProfileOpen(true)}
@@ -235,7 +225,7 @@ export function App() {
           className="flex flex-col gap-3 transition-all duration-300 ease-out"
         >
           <div className="flex items-center justify-between px-1">
-            <h2 className="text-base font-bold text-white sm:text-lg">
+            <h2 className="text-base font-bold text-slate-900 sm:text-lg">
               Catégories ({titles.length})
             </h2>
 
@@ -243,7 +233,7 @@ export function App() {
               <button
                 type="button"
                 onClick={() => setShowAllCategories((v) => !v)}
-                className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold text-blue-400 transition hover:bg-white/10 hover:text-blue-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+                className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold text-blue-600 transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
               >
                 <span>{showAllCategories ? 'Réduire' : 'Voir tout'}</span>
                 {showAllCategories ? (
@@ -256,12 +246,12 @@ export function App() {
           </div>
 
           {titles.length === 0 ? (
-            <div className="glass-card flex flex-col items-center justify-center rounded-2xl p-7 text-center">
-              <FolderPlus className="h-9 w-9 text-slate-500" aria-hidden="true" />
-              <p className="mt-3 text-base font-semibold text-white">
+            <div className="light-card flex flex-col items-center justify-center rounded-2xl p-7 text-center">
+              <FolderPlus className="h-9 w-9 text-slate-400" aria-hidden="true" />
+              <p className="mt-3 text-base font-semibold text-slate-900">
                 Aucune catégorie créée
               </p>
-              <p className="mt-1 text-sm text-slate-400">
+              <p className="mt-1 text-sm text-slate-500">
                 Appuyez sur le bouton + pour créer votre premier titre de dépense.
               </p>
               <button
@@ -301,6 +291,17 @@ export function App() {
           )}
         </section>
       </div>
+
+      {/* Bouton micro flottant pour dicter une dépense rapidement */}
+      <button
+        type="button"
+        onClick={() => setIsVoiceOpen(true)}
+        aria-label="Note vocale rapide"
+        title="Note vocale rapide"
+        className="fixed bottom-5 right-5 z-40 flex h-14 w-14 cursor-pointer items-center justify-center rounded-full bg-emerald-600 text-white shadow-xl shadow-slate-900/30 transition hover:bg-emerald-500 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+      >
+        <Mic className="h-6 w-6" aria-hidden="true" />
+      </button>
 
       <CategoryDetailModal
         title={detailTitle}

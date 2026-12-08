@@ -5,7 +5,6 @@ import {
   Bell,
   Check,
   ChevronDown,
-  Mic,
   Plus,
 } from 'lucide-react';
 import type { ExpenseTitle } from '../types/expense';
@@ -28,7 +27,6 @@ interface HeroCardProps {
   onPrevMonth: () => void;
   onCurrentMonth: () => void;
   onNewTitle: () => void;
-  onOpenVoice: () => void;
   profileName: string;
   hasNotificationAlert: boolean;
   onOpenProfile: () => void;
@@ -46,7 +44,6 @@ export function HeroCard({
   onPrevMonth,
   onCurrentMonth,
   onNewTitle,
-  onOpenVoice,
   profileName,
   hasNotificationAlert,
   onOpenProfile,
@@ -80,10 +77,10 @@ export function HeroCard({
       className={`transition-all duration-300 ease-out ${
         isCollapsed
           ? 'pointer-events-none max-h-0 -translate-y-8 overflow-hidden opacity-0'
-          : 'max-h-[600px] translate-y-0 opacity-100'
+          : 'max-h-[75dvh] translate-y-0 opacity-100'
       }`}
     >
-      <div className="glass-card relative overflow-visible rounded-3xl px-4 pb-6 pt-4 sm:px-6 sm:pb-7 sm:pt-5">
+      <div className="hero-midnight relative flex min-h-[50dvh] flex-col justify-between overflow-visible rounded-[28px] px-4 py-5 text-white sm:px-6 sm:py-6">
         {/* Barre supérieure : Profil à gauche, Mois au centre, Cloche notifications à droite */}
         <div className="flex items-center justify-between gap-2">
           <button
@@ -262,17 +259,12 @@ export function HeroCard({
           </button>
         </div>
 
-        {/* Pastille Note vocale rapide (style Synchronized de la maquette) */}
-        <div className="mt-5 flex justify-center">
-          <button
-            type="button"
-            onClick={onOpenVoice}
-            className="inline-flex min-h-[36px] cursor-pointer items-center gap-2 rounded-full border border-white/10 bg-slate-900/80 px-4 py-1.5 text-xs font-medium text-slate-200 transition hover:border-emerald-500/40 hover:bg-emerald-500/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-          >
+        {/* Pastille Synchronisé avec point vert */}
+        <div className="mt-4 flex justify-center">
+          <div className="inline-flex min-h-[34px] items-center gap-2 rounded-full border border-white/10 bg-slate-900/80 px-4 py-1 text-xs font-medium text-slate-200">
             <span className="h-2 w-2 rounded-full bg-emerald-400" />
-            <Mic className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
-            <span>Note vocale rapide</span>
-          </button>
+            <span>Synchronisé</span>
+          </div>
         </div>
       </div>
     </section>
