@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useLayoutEffect, useState, type FormEvent } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -89,10 +89,14 @@ export function SplashAndAuth({
   const [isOpeningBreach, setIsOpeningBreach] = useState(false);
   const [slideIndex, setSlideIndex] = useState(0);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    const color = stage === 'splash' ? '#10B981' : '#0F172A';
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (!meta) return;
-    meta.setAttribute('content', stage === 'splash' ? '#10B981' : '#0F172A');
+    if (meta) {
+      meta.setAttribute('content', color);
+    }
+    document.documentElement.style.backgroundColor = color;
+    document.body.style.backgroundColor = color;
   }, [stage]);
 
   // Champs formulaires (Nom / Pseudo, Téléphone, Code secret)
