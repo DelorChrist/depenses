@@ -107,13 +107,13 @@ export function ExpenseList({
               htmlFor="quick-amount"
               className="mb-1.5 block text-xs font-medium text-slate-300"
             >
-              Montant (€)
+              Montant (FCFA)
             </label>
             <input
               id="quick-amount"
               type="text"
               inputMode="decimal"
-              placeholder="45,00"
+              placeholder="5000"
               value={amountInput}
               onChange={(e) => {
                 setAmountInput(e.target.value);

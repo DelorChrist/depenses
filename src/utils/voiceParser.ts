@@ -18,7 +18,7 @@ function capitalizeFirst(value: string): string {
 
 /**
  * Analyse une transcription vocale en français pour en extraire :
- * - le montant (ex. "45 euros", "12 euros 50", "25,90 €", "30.5")
+ * - le montant en Francs CFA (ex. "5000 francs", "5 000 fcfa", "15000 cfa", "2500 f")
  * - le titre correspondant s'il est mentionné dans la phrase
  * - le libellé nettoyé de la dépense
  */
@@ -55,31 +55,19 @@ export function parseVoiceExpense(
     }
   }
 
-  // 2. Extraction du montant
+  // 2. Extraction du montant en FCFA (gère les espaces dans les milliers ex. "5 000" ou "10 000")
   let amount: number | null = null;
 
-  // Cas "12 euros 50" ou "12 euro 50" ou "12 € 50"
-  const spokenCentsRegex =
-    /(\d+)\s*(?:euros?|€)\s*(\d{1,2})(?=\s|$|[.,;!?])/i;
-  const spokenMatch = working.match(spokenCentsRegex);
+  const cfaAmountRegex =
+    /(\d{1,3}(?:[\s\u00A0]\d{3})+|\d+(?:[.,]\d{1,2})?)\s*(?:francs?\s*cfa|fcfa|f\s*cfa|francs?|cfa|f(?=\s|$))?/i;
+  const match = working.match(cfaAmountRegex);
 
-  if (spokenMatch) {
-    const euros = parseInt(spokenMatch[1], 10);
-    const centsRaw = spokenMatch[2].padEnd(2, '0');
-    const cents = parseInt(centsRaw, 10);
-    amount = Math.round((euros + cents / 100) * 100) / 100;
-    working = working.replace(spokenMatch[0], ' ');
-  } else {
-    // Cas standard "45 euros", "25,90 €", "30.5", "45"
-    const standardAmountRegex =
-      /(\d+(?:[.,]\d{1,2})?)\s*(?:euros?|€)?/i;
-    const standardMatch = working.match(standardAmountRegex);
-    if (standardMatch) {
-      const numeric = parseFloat(standardMatch[1].replace(',', '.'));
-      if (!Number.isNaN(numeric) && numeric > 0) {
-        amount = Math.round(numeric * 100) / 100;
-        working = working.replace(standardMatch[0], ' ');
-      }
+  if (match) {
+    const cleanedNumber = match[1].replace(/[\s\u00A0]/g, '').replace(',', '.');
+    const numeric = parseFloat(cleanedNumber);
+    if (!Number.isNaN(numeric) && numeric > 0) {
+      amount = Math.round(numeric * 100) / 100;
+      working = working.replace(match[0], ' ');
     }
   }
 

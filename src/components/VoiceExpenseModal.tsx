@@ -113,7 +113,7 @@ export function VoiceExpenseModal({
               Note vocale rapide
             </h2>
             <p className="text-xs text-slate-400">
-              Dites par exemple : "45 euros heure de conduite"
+              Dites par exemple : "5000 francs heure de conduite"
             </p>
           </div>
           <button
@@ -185,11 +185,15 @@ export function VoiceExpenseModal({
               onChange={(e) => setSelectedTitleId(e.target.value)}
               className="min-h-[44px] w-full rounded-xl border border-white/15 bg-slate-950/80 px-3 text-sm text-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
             >
-              {titles.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
-                </option>
-              ))}
+              {titles.length === 0 ? (
+                <option value="">Aucun titre créé</option>
+              ) : (
+                titles.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                  </option>
+                ))
+              )}
             </select>
           </div>
 
@@ -199,14 +203,14 @@ export function VoiceExpenseModal({
                 htmlFor="voice-amount"
                 className="mb-1.5 block text-xs font-medium text-slate-300"
               >
-                Montant (€)
+                Montant (FCFA)
               </label>
               <input
                 ref={amountRef}
                 id="voice-amount"
                 type="text"
                 inputMode="decimal"
-                placeholder="45,00"
+                placeholder="5000"
                 value={amountInput}
                 onChange={(e) => {
                   setAmountInput(e.target.value);

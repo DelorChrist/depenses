@@ -75,12 +75,11 @@ export function getTitleMonthlyTotal(
 }
 
 export function formatCurrency(amount: number): string {
-  return new Intl.NumberFormat('fr-FR', {
-    style: 'currency',
-    currency: 'EUR',
-    minimumFractionDigits: 2,
+  const formatted = new Intl.NumberFormat('fr-FR', {
+    minimumFractionDigits: 0,
     maximumFractionDigits: 2,
   }).format(amount);
+  return `${formatted} FCFA`;
 }
 
 export function formatShortDate(isoDate: string): string {

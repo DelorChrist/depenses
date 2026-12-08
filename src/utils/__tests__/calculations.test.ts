@@ -67,10 +67,11 @@ describe('calculations', () => {
     expect(shiftMonthKey('2026-12', 1)).toBe('2027-01');
   });
 
-  it('formate un montant en euros sans long tiret', () => {
-    const formatted = formatCurrency(137.9);
-    expect(formatted).toContain('137,90');
-    expect(formatted).toContain('€');
+  it('formate un montant en FCFA sans long tiret', () => {
+    const formatted = formatCurrency(15000);
+    expect(formatted).toContain('15');
+    expect(formatted).toContain('000');
+    expect(formatted).toContain('FCFA');
     expect(formatted).not.toContain('—');
   });
 
