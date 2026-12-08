@@ -24,6 +24,8 @@ interface SplashAndAuthProps {
 
 type Stage = 'splash' | 'onboarding' | 'login' | 'register';
 
+const STAGE_STORAGE_KEY = 'mes_depenses_auth_stage_v1';
+
 const SLIDES = [
   {
     id: 'titles',
@@ -63,7 +65,27 @@ export function SplashAndAuth({
   existingAccount,
   onAuthenticated,
 }: SplashAndAuthProps) {
-  const [stage, setStage] = useState<Stage>('splash');
+  const [stage, setStageState] = useState<Stage>(() => {
+    try {
+      const saved = sessionStorage.getItem(STAGE_STORAGE_KEY) as Stage | null;
+      if (saved === 'onboarding' || saved === 'login' || saved === 'register') {
+        return saved;
+      }
+    } catch {
+      // Ignorer
+    }
+    return 'splash';
+  });
+
+  const setStage = (next: Stage) => {
+    setStageState(next);
+    try {
+      sessionStorage.setItem(STAGE_STORAGE_KEY, next);
+    } catch {
+      // Ignorer
+    }
+  };
+
   const [isOpeningBreach, setIsOpeningBreach] = useState(false);
   const [slideIndex, setSlideIndex] = useState(0);
 
@@ -147,12 +169,12 @@ export function SplashAndAuth({
             />
           </div>
           <span className="text-2xl font-extrabold tracking-tight text-slate-950">
-            MesDepenses
+            Mes Depenses
           </span>
         </div>
 
-        {/* Grande flèche + bouton Suivant en bas */}
-        <div className="absolute bottom-10 flex flex-col items-center gap-3">
+        {/* Grande flèche seule en bas */}
+        <div className="absolute bottom-[max(2.5rem,env(safe-area-inset-bottom))] flex flex-col items-center">
           <button
             type="button"
             onClick={handleOpenBreach}
@@ -160,13 +182,6 @@ export function SplashAndAuth({
             className="flex h-16 w-16 cursor-pointer items-center justify-center rounded-full bg-slate-950 text-emerald-400 shadow-2xl transition duration-200 hover:scale-105 active:scale-95"
           >
             <ArrowUp className="h-8 w-8 stroke-[2.5]" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            onClick={handleOpenBreach}
-            className="cursor-pointer rounded-full bg-slate-950/15 px-5 py-2 text-sm font-bold text-slate-950 transition hover:bg-slate-950/25"
-          >
-            Suivant
           </button>
         </div>
 
@@ -196,8 +211,8 @@ export function SplashAndAuth({
           <div className="absolute left-1/3 top-8 h-48 w-48 -rotate-12 rounded-3xl bg-blue-500/10" />
         </div>
 
-        {/* Zone haute bleu nuit */}
-        <div className="relative mx-auto flex w-full max-w-md flex-col justify-between px-6 pb-8 pt-[max(1.25rem,env(safe-area-inset-top))] sm:pt-8">
+        {/* Zone haute bleu nuit (45% de l'écran) */}
+        <div className="relative mx-auto flex h-[45dvh] w-full max-w-md shrink-0 flex-col justify-between px-6 pb-8 pt-[max(1.25rem,env(safe-area-inset-top))] sm:pt-8">
           <button
             type="button"
             onClick={() => {
@@ -346,7 +361,7 @@ export function SplashAndAuth({
   const isLastSlide = slideIndex === SLIDES.length - 1;
 
   return (
-    <div className="relative flex h-[100dvh] w-full flex-col justify-between overflow-hidden bg-[#0F172A] px-5 pb-8 pt-6 text-white sm:px-8">
+    <div className="relative flex h-[100dvh] w-full flex-col justify-between overflow-hidden bg-[#0F172A] px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))] text-white sm:px-8">
       {/* Barre de progression segmentée en haut */}
       <div className="mx-auto flex w-full max-w-md items-center gap-1.5">
         {SLIDES.map((slide, idx) => (

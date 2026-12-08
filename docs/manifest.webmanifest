@@ -1,6 +1,6 @@
 {
-  "name": "MesDepenses : Suivi rapide par titre",
-  "short_name": "MesDepenses",
+  "name": "Mes Depenses : Suivi rapide par titre",
+  "short_name": "Mes Depenses",
   "description": "Application web responsive pour noter et comptabiliser vos dépenses mensuelles par titre en FCFA avec dictée vocale.",
   "start_url": "./",
   "scope": "./",
