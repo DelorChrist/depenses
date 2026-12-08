@@ -1,7 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp, FolderPlus, RefreshCw } from 'lucide-react';
 import { BackupModal } from './components/BackupModal';
-import { BottomDock } from './components/BottomDock';
 import { CategoryDetailModal } from './components/CategoryDetailModal';
 import { CategoryRow } from './components/CategoryRow';
 import { ConfirmModal } from './components/ConfirmModal';
@@ -98,7 +97,7 @@ export function App() {
     window.location.reload();
   }, []);
 
-  const { pullDistance, isReady, isRefreshing } = usePullToRefresh({
+  const { pullDistance, isRefreshing } = usePullToRefresh({
     disabled: hasOpenModal,
     onRefresh: handleForceRefresh,
   });
@@ -174,28 +173,28 @@ export function App() {
         <div className="absolute -right-24 top-1/3 h-80 w-80 rounded-full bg-emerald-600/15 blur-3xl" />
       </div>
 
-      <div className="relative mx-auto flex w-full max-w-xl flex-col gap-5 px-4 pb-28 pt-4 sm:px-6 sm:pt-6">
+      <div className="relative mx-auto flex w-full max-w-xl flex-col gap-5 px-4 pb-10 pt-4 sm:px-6 sm:pt-6">
         {(pullDistance > 10 || isRefreshing) && (
           <div
-            aria-live="polite"
-            className="flex items-center justify-center gap-2 rounded-full border border-blue-500/30 bg-slate-900/90 px-4 py-2 text-xs font-semibold text-blue-200 shadow-lg transition-all duration-150"
+            aria-label="Actualisation"
+            className="pointer-events-none fixed left-1/2 top-4 z-50 -translate-x-1/2"
             style={{
               transform: `translateY(${isRefreshing ? 0 : Math.max(0, pullDistance - 24)}px)`,
             }}
           >
-            <RefreshCw
-              className={`h-3.5 w-3.5 text-blue-400 ${
-                isRefreshing || isReady ? 'animate-spin' : ''
-              }`}
-              aria-hidden="true"
-            />
-            <span>
-              {isRefreshing
-                ? 'Actualisation en cours...'
-                : isReady
-                ? 'Relâchez pour actualiser'
-                : 'Glissez pour actualiser'}
-            </span>
+            <div className="flex h-10 w-10 items-center justify-center rounded-full border border-blue-500/35 bg-slate-900/95 shadow-xl shadow-slate-950/60 backdrop-blur-md">
+              <RefreshCw
+                className={`h-5 w-5 text-blue-400 ${
+                  isRefreshing ? 'animate-spin' : ''
+                }`}
+                style={
+                  !isRefreshing
+                    ? { transform: `rotate(${Math.min(360, pullDistance * 4)}deg)` }
+                    : undefined
+                }
+                aria-hidden="true"
+              />
+            </div>
           </div>
         )}
 
@@ -302,20 +301,6 @@ export function App() {
           )}
         </section>
       </div>
-
-      {/* Dock flottant centré en bas (style maquette) */}
-      <BottomDock
-        onHome={() => {
-          setShowAllCategories(false);
-          setDetailTitleId(null);
-        }}
-        onVoice={() => setIsVoiceOpen(true)}
-        onNewTitle={() => {
-          setEditingTitle(null);
-          setIsTitleModalOpen(true);
-        }}
-        onBackup={() => setIsBackupOpen(true)}
-      />
 
       <CategoryDetailModal
         title={detailTitle}
